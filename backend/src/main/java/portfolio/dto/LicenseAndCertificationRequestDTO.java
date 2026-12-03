@@ -9,9 +9,8 @@ public class LicenseAndCertificationRequestDTO {
     private Short endMonth;
     private Short endYear;
     private String credentialId;
-    private String credentialUrl;
-    private String landcUrl;
-    private String orgLogoUrl;
+    private Long certificateAssetId;
+    private Long orgLogoAssetId;
 
     public LicenseAndCertificationRequestDTO() {
 
@@ -20,8 +19,8 @@ public class LicenseAndCertificationRequestDTO {
     public LicenseAndCertificationRequestDTO(String name, String issuingOrganisation,
             Short startMonth, Short startYear,
             Short endMonth, Short endYear,
-            String credentialId, String credentialUrl,
-            String landcUrl, String orgLogoUrl) {
+            String credentialId, Long certificateAssetId,
+            Long orgLogoAssetId) {
 
         this.name = name;
         this.issuingOrganisation = issuingOrganisation;
@@ -30,9 +29,8 @@ public class LicenseAndCertificationRequestDTO {
         this.endMonth = endMonth;
         this.endYear = endYear;
         this.credentialId = credentialId;
-        this.credentialUrl = credentialUrl;
-        this.landcUrl = landcUrl;
-        this.orgLogoUrl = orgLogoUrl;
+        this.certificateAssetId = certificateAssetId;
+        this.orgLogoAssetId = orgLogoAssetId;
     }
 
     public String getName() {
@@ -91,28 +89,20 @@ public class LicenseAndCertificationRequestDTO {
         this.credentialId = credentialId;
     }
 
-    public String getCredentialUrl() {
-        return credentialUrl;
+    public Long getCertificateAssetId() {
+        return certificateAssetId;
     }
 
-    public void setCredentialUrl(String credentialUrl) {
-        this.credentialUrl = credentialUrl;
+    public void setCertificateAssetId(Long certificateAssetId) {
+        this.certificateAssetId = certificateAssetId;
     }
 
-    public String getLandcUrl() {
-        return landcUrl;
+    public Long getOrgLogoAssetId() {
+        return orgLogoAssetId;
     }
 
-    public void setLandcUrl(String landcUrl) {
-        this.landcUrl = landcUrl;
-    }
-
-    public String getOrgLogoUrl() {
-        return orgLogoUrl;
-    }
-
-    public void setOrgLogoUrl(String orgLogoUrl) {
-        this.orgLogoUrl = orgLogoUrl;
+    public void setOrgLogoAssetId(Long orgLogoAssetId) {
+        this.orgLogoAssetId = orgLogoAssetId;
     }
 
     @Override
@@ -124,8 +114,7 @@ public class LicenseAndCertificationRequestDTO {
                 ", endMonth=" + endMonth +
                 ", endYear=" + endYear +
                 ", credentialId=" + credentialId +
-                ", credentialUrl=" + credentialUrl +
-                ", landcUrl=" + landcUrl +
-                ", orgLogoUrl=" + orgLogoUrl + "]";
+                ", certificateAssetId=" + certificateAssetId +
+                ", orgLogoAssetId=" + orgLogoAssetId + "]";
     }
 }

@@ -2,24 +2,24 @@ package portfolio.dto;
 
 public class AdminLinkRequestDTO {
 
-    private String platform;
+    private Long platformLogoAssetId;
     private String url;
 
     public AdminLinkRequestDTO() {
 
     }
 
-    public AdminLinkRequestDTO(String platform, String url) {
-        this.platform = platform;
+    public AdminLinkRequestDTO(Long platformLogoAssetId, String url) {
+        this.platformLogoAssetId = platformLogoAssetId;
         this.url = url;
     }
 
-    public String getPlatform() {
-        return platform;
+    public Long getPlatformLogoAssetId() {
+        return platformLogoAssetId;
     }
 
-    public void setPlatform(String platform) {
-        this.platform = platform;
+    public void setPlatformLogoAssetId(Long platformLogoAssetId) {
+        this.platformLogoAssetId = platformLogoAssetId;
     }
 
     public String getUrl() {
@@ -32,7 +32,7 @@ public class AdminLinkRequestDTO {
 
     @Override
     public String toString() {
-        return "AdminLinksRequestDTO [platform=" + platform +
+        return "AdminLinksRequestDTO [platformLogoAssetId=" + platformLogoAssetId +
                 ", url=" + url + "]";
     }
 }

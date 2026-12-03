@@ -14,7 +14,7 @@ public class AdminEducationRequestDTO {
     private String description;
     private String skills;
     private String activities;
-    private String schoolLogoUrl;
+    private Long schoolLogoAssetId;
 
     public AdminEducationRequestDTO() {
 
@@ -25,7 +25,7 @@ public class AdminEducationRequestDTO {
                                Short startYear, Short endMonth,
                                Short endYear, String grade,
                                String description, String skills,
-                               String activities, String schoolLogoUrl) {
+                               String activities, Long schoolLogoAssetId) {
 
         this.degree = degree;
         this.school = school;
@@ -39,7 +39,7 @@ public class AdminEducationRequestDTO {
         this.description = description;
         this.skills = skills;
         this.activities = activities;
-        this.schoolLogoUrl = schoolLogoUrl;
+        this.schoolLogoAssetId = schoolLogoAssetId;
     }
 
     public String getDegree() {
@@ -138,12 +138,12 @@ public class AdminEducationRequestDTO {
         this.activities = activities;
     }
 
-    public String getSchoolLogoUrl() {
-        return schoolLogoUrl;
+    public Long getSchoolLogoAssetId() {
+        return schoolLogoAssetId;
     }
 
-    public void setSchoolLogoUrl(String schoolLogoUrl) {
-        this.schoolLogoUrl = schoolLogoUrl;
+    public void setSchoolLogoAssetId(Long schoolLogoAssetId) {
+        this.schoolLogoAssetId = schoolLogoAssetId;
     }
 
     @Override
@@ -160,7 +160,7 @@ public class AdminEducationRequestDTO {
                 ", description=" + description +
                 ", skills=" + skills +
                 ", activities=" + activities +
-                ", schoolLogoUrl=" + schoolLogoUrl +
+                ", schoolLogoAssetId=" + schoolLogoAssetId +
                 "]";
     }
 }

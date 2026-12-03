@@ -80,10 +80,10 @@ export function SkillsView() {
 
   function validate() {
     if (categories.some((category) => !category.category.trim())) {
-      return "Every category needs a name.";
+      return "Every domain needs a name.";
     }
     if (categories.some((category) => category.skills.every((skill) => !skill.skill.trim()))) {
-      return "Every category needs at least one skill.";
+      return "Every domain needs at least one skill.";
     }
     return null;
   }
@@ -96,7 +96,7 @@ export function SkillsView() {
       return;
     }
     if (!categories.length && nextMode === "create") {
-      setFormError("Add a category before saving.");
+      setFormError("Add a domain before saving.");
       return;
     }
     setPending(true);
@@ -128,9 +128,9 @@ export function SkillsView() {
       <header className="page-intro spread">
         <div>
           <h1>Skills</h1>
-          <p>Categories and skills are saved together. Removing a category here deletes it on the next save.</p>
+          <p>Domains and skills are saved together. Removing a domain here deletes it on the next save.</p>
         </div>
-        <Button onClick={() => setCategories((current) => [...current, emptyCategory()])}>Add category</Button>
+        <Button onClick={() => setCategories((current) => [...current, emptyCategory()])}>Add domain</Button>
       </header>
       {status === "loading" ? <LoadingBlock label="Loading skills" /> : null}
       {status === "error" ? <ErrorState message={error ?? "Skills could not be loaded."} onRetry={() => { setStatus("loading"); setReloadKey((value) => value + 1); }} /> : null}
@@ -138,14 +138,16 @@ export function SkillsView() {
         <>
           <FormBanner message={formError} />
           {categories.length === 0 ? (
-            <EmptyState title="No skill categories yet" description="Add a category to show skills on the portfolio." />
+            <EmptyState title="No skill domains yet" description="Add a domain to show skills on the portfolio." />
           ) : (
             <div className="skill-editor">
-              {categories.map((category, categoryIndex) => (
+              {categories.map((category, categoryIndex) => {
+                const rows = category.skills.length ? category.skills : [{ key: `${category.key}-empty`, skill: "" }];
+                return (
                 <article key={category.key} className="panel clay stack">
                   <TextField
                     id={`category-${category.key}`}
-                    label="Category"
+                    label="Domain"
                     value={category.category}
                     onChange={(value) =>
                       setCategories((current) =>
@@ -154,65 +156,92 @@ export function SkillsView() {
                     }
                     required
                   />
-                  {category.skills.map((skill, skillIndex) => (
-                    <div key={skill.key} className="skill-line">
-                      <TextField
-                        id={`skill-${skill.key}`}
-                        label={skillIndex === 0 ? "Skill" : `Skill ${skillIndex + 1}`}
-                        value={skill.skill}
-                        onChange={(value) =>
-                          setCategories((current) =>
-                            current.map((item, index) =>
-                              index === categoryIndex
-                                ? {
-                                    ...item,
-                                    skills: item.skills.map((entry, entryIndex) =>
-                                      entryIndex === skillIndex ? { ...entry, skill: value } : entry,
+                  <div className="field">
+                    <span className="field-label-text">Skill</span>
+                    <div className="skill-chip-list">
+                      {rows.map((skill, skillIndex) => {
+                        const isLast = skillIndex === rows.length - 1;
+                        return (
+                          <div key={skill.key} className="skill-chip-row">
+                            <div className="skill-chip-field">
+                              <input
+                                id={`skill-${skill.key}`}
+                                value={skill.skill}
+                                placeholder="Skill"
+                                onChange={(event) => {
+                                  const value = event.target.value;
+                                  setCategories((current) =>
+                                    current.map((item, index) => {
+                                      if (index !== categoryIndex) return item;
+                                      const skills = item.skills.length
+                                        ? item.skills.map((entry, entryIndex) =>
+                                            entryIndex === skillIndex ? { ...entry, skill: value } : entry,
+                                          )
+                                        : [{ key: skill.key, skill: value }];
+                                      return { ...item, skills };
+                                    }),
+                                  );
+                                }}
+                              />
+                              <button
+                                type="button"
+                                className="skill-chip-clear"
+                                aria-label="Remove skill"
+                                title="Remove skill"
+                                onClick={() =>
+                                  setCategories((current) =>
+                                    current.map((item, index) => {
+                                      if (index !== categoryIndex) return item;
+                                      const next = item.skills.filter((entry) => entry.key !== skill.key);
+                                      return { ...item, skills: next.length ? next : [{ key: newKey(), skill: "" }] };
+                                    }),
+                                  )
+                                }
+                              >
+                                ×
+                              </button>
+                            </div>
+                            {isLast ? (
+                              <button
+                                type="button"
+                                className="skill-icon-btn skill-icon-btn-add"
+                                aria-label="Add skill"
+                                title="Add skill"
+                                onClick={() =>
+                                  setCategories((current) =>
+                                    current.map((item, index) =>
+                                      index === categoryIndex
+                                        ? {
+                                            ...item,
+                                            skills: [
+                                              ...(item.skills.length ? item.skills : [{ key: skill.key, skill: skill.skill }]),
+                                              { key: newKey(), skill: "" },
+                                            ],
+                                          }
+                                        : item,
                                     ),
-                                  }
-                                : item,
-                            ),
-                          )
-                        }
-                      />
-                      <Button
-                        variant="ghost"
-                        onClick={() =>
-                          setCategories((current) =>
-                            current.map((item, index) =>
-                              index === categoryIndex
-                                ? { ...item, skills: item.skills.filter((entry) => entry.key !== skill.key) }
-                                : item,
-                            ),
-                          )
-                        }
-                      >
-                        Remove
-                      </Button>
+                                  )
+                                }
+                              >
+                                +
+                              </button>
+                            ) : null}
+                          </div>
+                        );
+                      })}
                     </div>
-                  ))}
-                  <div className="row">
+                  </div>
+                  <div className="skill-domain-actions">
                     <Button
-                      variant="secondary"
-                      onClick={() =>
-                        setCategories((current) =>
-                          current.map((item, index) =>
-                            index === categoryIndex ? { ...item, skills: [...item.skills, { key: newKey(), skill: "" }] } : item,
-                          ),
-                        )
-                      }
-                    >
-                      Add skill
-                    </Button>
-                    <Button
-                      variant="danger"
+                      variant="ghost"
                       onClick={() => setCategories((current) => current.filter((item) => item.key !== category.key))}
                     >
-                      Remove category
+                      Remove domain
                     </Button>
                   </div>
                 </article>
-              ))}
+              );
+              })}
             </div>
           )}
           <div className="row">
@@ -234,7 +263,7 @@ export function SkillsView() {
       <ConfirmDialog
         open={confirmClear}
         title="Remove all skills?"
-        description="Saving an empty list removes every skill category from the portfolio."
+        description="Saving an empty list removes every skill domain from the portfolio."
         confirmLabel="Remove skills"
         pending={pending}
         onConfirm={() => void save("update")}

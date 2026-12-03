@@ -25,7 +25,7 @@ import {
 } from "@/features/admin/portfolio-settings";
 import { downloadBlob, openBlob } from "@/lib/files";
 import { errorMessage, isNotFoundError } from "@/lib/errors";
-import { fullName, safeHttpUrl } from "@/lib/format";
+import { fullName } from "@/lib/format";
 import { clearSession } from "@/lib/session";
 import { adminApi } from "@/services/admin-api";
 import type { AdminProfile, ResumeMeta } from "@/types/portfolio";
@@ -63,9 +63,33 @@ function MenuIcon({ open }: { open: boolean }) {
   );
 }
 
-function Avatar({ profile, name }: { profile: AdminProfile | null; name: string }) {
+function Avatar({ userName, profile, name }: { userName: string; profile: AdminProfile | null; name: string }) {
+  const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
-  const src = safeHttpUrl(profile?.profileImageUrl);
+  const assetId = profile?.profileImageAssetId ?? null;
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+    setFailed(false);
+    setSrc(null);
+    if (assetId == null) return;
+    adminApi
+      .viewAsset(userName, assetId)
+      .then((file) => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(file.blob);
+        setSrc(objectUrl);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [userName, assetId]);
+
   if (src && !failed) {
     return <img className="avatar" src={src} alt="" onError={() => setFailed(true)} />;
   }
@@ -107,7 +131,6 @@ function ResumeControl({ userName }: { userName: string }) {
   const toast = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const [resume, setResume] = useState<ResumeMeta | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -136,22 +159,17 @@ function ResumeControl({ userName }: { userName: string }) {
   async function saveFile(file: File) {
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       setError("Only PDF files are allowed.");
-      setMessage(null);
       return;
     }
     setPending(true);
     setError(null);
-    setMessage(resume ? "Replacing resume..." : "Uploading resume...");
     try {
       const saved = resume
         ? await adminApi.replaceResume(userName, resume.id, file)
         : await adminApi.uploadResume(userName, file);
       setResume(saved);
-      const success = resume ? "Resume replaced." : "Resume uploaded.";
-      setMessage(success);
-      toast.success(success);
+      toast.success(resume ? "Resume replaced." : "Resume uploaded.");
     } catch (caught) {
-      setMessage(null);
       setError(errorMessage(caught, "The resume could not be uploaded."));
     } finally {
       setPending(false);
@@ -206,7 +224,6 @@ function ResumeControl({ userName }: { userName: string }) {
       await adminApi.deleteResume(userName, resume.id);
       setResume(null);
       setConfirmDelete(false);
-      setMessage("Resume deleted.");
       toast.success("Resume deleted.");
     } catch (caught) {
       setError(errorMessage(caught, "The resume could not be deleted."));
@@ -266,7 +283,6 @@ function ResumeControl({ userName }: { userName: string }) {
         </div>
       ) : null}
 
-      {message ? <p className="success-note">{message}</p> : null}
       <FormBanner message={error} />
       <ConfirmDialog
         open={confirmDelete}
@@ -289,28 +305,24 @@ export function AdminShell({ userName, children }: { userName: string; children:
   const layout = useSectionLayout();
   const drag = useSectionDrag();
   const [profile, setProfile] = useState<AdminProfile | null>(null);
-  const [menuOpen, setMenuOpen] = useState(true);
+  // Closed by default (login / refresh). Stays open across Dashboard ↔ Profile
+  // only after the user opens it in this session; Global View never shows it.
+  const [menuOpen, setMenuOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
   const name = fullName(profile?.firstName, profile?.lastName) || userName;
+  const isGlobalView = pathname.startsWith("/admin/global");
+  const sidebarOpen = menuOpen && !isGlobalView;
   const showFooter =
     pathname.startsWith("/admin/profile") || pathname.startsWith("/admin/global");
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 900px)");
-    const sync = () => setMenuOpen(!mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
-  useEffect(() => {
-    if (!menuOpen) return;
+    if (!sidebarOpen) return;
     const node = sidebarRef.current;
     if (!node) return;
     node.scrollTop = 0;
-  }, [menuOpen]);
+  }, [sidebarOpen]);
 
   useEffect(() => {
     let active = true;
@@ -356,16 +368,17 @@ export function AdminShell({ userName, children }: { userName: string; children:
   }
 
   return (
-    <div className={`studio ${menuOpen ? "is-sidebar-open" : ""}`}>
-      {menuOpen ? <button type="button" className="sidebar-backdrop" aria-label="Close menu" onClick={() => setMenuOpen(false)} /> : null}
+    <div className={`studio ${sidebarOpen ? "is-sidebar-open" : ""} ${isGlobalView ? "is-global-view" : ""}`.trim()}>
+      {sidebarOpen ? <button type="button" className="sidebar-backdrop" aria-label="Close menu" onClick={() => setMenuOpen(false)} /> : null}
+      {!isGlobalView ? (
       <aside
         ref={sidebarRef}
         id="studio-sidebar"
-        className={`studio-sidebar ${menuOpen ? "is-open" : ""}`}
-        aria-hidden={!menuOpen}
+        className={`studio-sidebar ${sidebarOpen ? "is-open" : ""}`}
+        aria-hidden={!sidebarOpen}
       >
         <div className="identity">
-          <Avatar profile={profile} name={name} />
+          <Avatar userName={userName} profile={profile} name={name} />
           <div>
             <h2>{name}</h2>
             <p>{userName}</p>
@@ -451,20 +464,23 @@ export function AdminShell({ userName, children }: { userName: string; children:
           </Button>
         </div>
       </aside>
+      ) : null}
 
       <div className="studio-main">
         <header className="studio-top">
           <div className="studio-top-start">
+            {!isGlobalView ? (
             <button
               type="button"
               className="studio-menu"
-              aria-expanded={menuOpen}
+              aria-expanded={sidebarOpen}
               aria-controls="studio-sidebar"
-              aria-label={menuOpen ? "Close side menu" : "Open side menu"}
+              aria-label={sidebarOpen ? "Close side menu" : "Open side menu"}
               onClick={() => setMenuOpen((open) => !open)}
             >
-              <MenuIcon open={menuOpen} />
+              <MenuIcon open={sidebarOpen} />
             </button>
+            ) : null}
             <Wordmark />
           </div>
           <nav aria-label="Studio" className="studio-nav">

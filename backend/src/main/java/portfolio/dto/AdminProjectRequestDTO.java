@@ -1,5 +1,8 @@
 package portfolio.dto;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class AdminProjectRequestDTO {
 
     private String title;
@@ -10,6 +13,7 @@ public class AdminProjectRequestDTO {
     private Short endMonth;
     private Short endYear;
     private String techStack;
+    private List<Long> mediaAssetIds = new ArrayList<>();
 
     public AdminProjectRequestDTO() {
 
@@ -19,7 +23,7 @@ public class AdminProjectRequestDTO {
                               String rolesAndResponsibilities,
                               Short startMonth, Short startYear,
                               Short endMonth, Short endYear,
-                              String techStack) {
+                              String techStack, List<Long> mediaAssetIds) {
 
         this.title = title;
         this.projectDescription = projectDescription;
@@ -29,6 +33,7 @@ public class AdminProjectRequestDTO {
         this.endMonth = endMonth;
         this.endYear = endYear;
         this.techStack = techStack;
+        this.mediaAssetIds = mediaAssetIds != null ? mediaAssetIds : new ArrayList<>();
     }
 
     public String getTitle() {
@@ -95,6 +100,14 @@ public class AdminProjectRequestDTO {
         this.techStack = techStack;
     }
 
+    public List<Long> getMediaAssetIds() {
+        return mediaAssetIds;
+    }
+
+    public void setMediaAssetIds(List<Long> mediaAssetIds) {
+        this.mediaAssetIds = mediaAssetIds != null ? mediaAssetIds : new ArrayList<>();
+    }
+
     @Override
     public String toString() {
         return "AdminProjectRequestDTO [title=" + title +
@@ -104,6 +117,7 @@ public class AdminProjectRequestDTO {
                 ", startYear=" + startYear +
                 ", endMonth=" + endMonth +
                 ", endYear=" + endYear +
-                ", techStack=" + techStack + "]";
+                ", techStack=" + techStack +
+                ", mediaAssetIds=" + mediaAssetIds + "]";
     }
 }

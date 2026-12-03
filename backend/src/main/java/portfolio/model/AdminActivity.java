@@ -1,5 +1,7 @@
 package portfolio.model;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.persistence.Column;
@@ -10,6 +12,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name="admin_activity")
@@ -21,9 +25,10 @@ public class AdminActivity {
 	
 	@Column(name="activity_description")
 	private String activityDescription;
-	
-	@Column(name="activity_media_url")
-	private String activityMediaUrl;
+
+	@JdbcTypeCode(SqlTypes.JSON)
+	@Column(name = "media_asset_ids", columnDefinition = "jsonb", nullable = false)
+	private List<Long> mediaAssetIds = new ArrayList<>();
 
 	@ManyToOne(optional = false)
 	@JoinColumn(name = "admin_profile_id", nullable = false)
@@ -33,10 +38,10 @@ public class AdminActivity {
 		
 	}
 	
-	public AdminActivity(Long id, String activityDescription, String activityMediaUrl, Admin admin) {
+	public AdminActivity(Long id, String activityDescription, List<Long> mediaAssetIds, Admin admin) {
 			this.id = id;
 			this.activityDescription = activityDescription;
-			this.activityMediaUrl = activityMediaUrl;
+			this.mediaAssetIds = mediaAssetIds != null ? mediaAssetIds : new ArrayList<>();
 			this.admin = admin;
 		}
 	
@@ -54,11 +59,11 @@ public class AdminActivity {
 		this.activityDescription = activityDescription;
 	}
 	
-	public String getActivityMediaUrl() {
-		return activityMediaUrl;
+	public List<Long> getMediaAssetIds() {
+		return mediaAssetIds;
 	}
-	public void setActivityMediaUrl(String activityMediaUrl) {
-		this.activityMediaUrl = activityMediaUrl;
+	public void setMediaAssetIds(List<Long> mediaAssetIds) {
+		this.mediaAssetIds = mediaAssetIds != null ? mediaAssetIds : new ArrayList<>();
 	}
 	
 	public Admin getAdmin() {
@@ -85,7 +90,7 @@ public class AdminActivity {
 	public String toString() {
 		return "AdminActivity [id=" + id +
 				", activityDescription=" + activityDescription +
-				", activityMediaUrl" + activityMediaUrl +
+				", mediaAssetIds=" + mediaAssetIds +
 				", admin=" + admin + "]";
 	}
 }

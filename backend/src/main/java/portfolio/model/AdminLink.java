@@ -19,8 +19,8 @@ public class AdminLink {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	
-	@Column(name="platform")
-	private String platform;
+	@Column(name="platform_logo_asset_id")
+	private Long platformLogoAssetId;
 	
 	@Column(name="url")
 	private String url;
@@ -33,9 +33,9 @@ public class AdminLink {
 		
 	}
 	
-	public AdminLink(Long id, String platform, String url) {
+	public AdminLink(Long id, Long platformLogoAssetId, String url) {
 		this.id = id;
-		this.platform = platform;
+		this.platformLogoAssetId = platformLogoAssetId;
 		this.url = url;
 	}
 	
@@ -46,11 +46,11 @@ public class AdminLink {
 		this.id = id;
 	}
 	
-	public String getPlatform() {
-		return platform;
+	public Long getPlatformLogoAssetId() {
+		return platformLogoAssetId;
 	}
-	public void setPlatform(String platform) {
-		this.platform = platform;
+	public void setPlatformLogoAssetId(Long platformLogoAssetId) {
+		this.platformLogoAssetId = platformLogoAssetId;
 	}
 	
 	public String getUrl() {
@@ -82,8 +82,8 @@ public class AdminLink {
 	
 	@Override
 	public String toString() {
-		return "AdminAddress [id = " + id +
-				", platform=" + platform +
+		return "AdminLink [id = " + id +
+				", platformLogoAssetId=" + platformLogoAssetId +
 				", url=" + url +
 				", Admin=" + admin + "]";
 	}

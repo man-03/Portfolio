@@ -22,7 +22,7 @@ public class GlobalService {
     final private AdminSkillsCategoryRepository adminSkillsCategoryRepository;
     final private AdminSkillRepository adminSkillRepository;
     final private AdminActivityRepository adminActivityRepository;
-    final private AdminResumeRepository adminResumeRepository;
+    final private AdminAssetRepository adminAssetRepository;
     final private AdminPortfolioSettingsRepository adminPortfolioSettingsRepository;
     final private AdminMapper adminMapper;
 
@@ -32,7 +32,7 @@ public class GlobalService {
                          LicenseAndCertificationRepository licenseAndCertificationRepository, AdminSkillsCategoryRepository adminSkillsCategoryRepository,
                          AdminSkillRepository adminSkillRepository, AdminActivityRepository adminActivityRepository,
                          AdminPortfolioSettingsRepository adminPortfolioSettingsRepository,
-                         AdminMapper adminMapper, AdminResumeRepository adminResumeRepository) {
+                         AdminMapper adminMapper, AdminAssetRepository adminAssetRepository) {
         this.adminRepository = adminRepository;
         this.adminAddressRepository = adminAddressRepository;
         this.adminContactRepository = adminContactRepository;
@@ -46,7 +46,7 @@ public class GlobalService {
         this.adminActivityRepository = adminActivityRepository;
         this.adminPortfolioSettingsRepository = adminPortfolioSettingsRepository;
         this.adminMapper = adminMapper;
-        this.adminResumeRepository = adminResumeRepository;
+        this.adminAssetRepository = adminAssetRepository;
     }
 
     public GlobalResponseDTO userOnLoad(String userName) {
@@ -103,16 +103,19 @@ public class GlobalService {
         AdminSkillsAggregateResponseDTO adminSkillsAggregateResponseDTO = new AdminSkillsAggregateResponseDTO();
         adminSkillsAggregateResponseDTO.setCategories(categoryDTOs);
 
-        AdminResumeResponseDTO resumeResponse = adminResumeRepository
-                .findByAdmin_Id(adminId)
-                .map(adminResume -> new AdminResumeResponseDTO(
-                        adminResume.getId(),
-                        adminResume.getFileName(),
-                        adminResume.getContentType(),
-                        adminResume.getFileSize(),
-                        adminResume.getUploadedAt()
-                ))
-                .orElse(null);
+        AdminAssetResponseDTO resumeResponse = null;
+        if (admin.getResumeAssetId() != null) {
+            resumeResponse = adminAssetRepository
+                    .findByIdAndAdmin_Id(admin.getResumeAssetId(), adminId)
+                    .map(asset -> new AdminAssetResponseDTO(
+                            asset.getId(),
+                            asset.getFileName(),
+                            asset.getContentType(),
+                            asset.getFileSize(),
+                            asset.getCreatedAt()
+                    ))
+                    .orElse(null);
+        }
 
         AdminPortfolioSettings adminPortfolioSettings = adminPortfolioSettingsRepository.findByAdmin_Id(adminId).orElseThrow(() -> new RuntimeException("Settings Not Found"));
         AdminPortfolioSettingsResponseDTO adminPortfolioSettingsResponseDTO = adminMapper.convertSettingsToDTO(adminPortfolioSettings);
@@ -132,13 +135,26 @@ public class GlobalService {
         return globalResponseDTO;
     }
 
-    public AdminResume getResumeFile(String userName) {
+    public AdminAsset getResumeFile(String userName) {
         Admin admin = adminRepository.findByAdminAuth_AdminUser(userName)
                 .orElseThrow(() -> new RuntimeException("User Not Found"));
 
-        return adminResumeRepository
-                .findByAdmin_Id(admin.getId())
+        if (admin.getResumeAssetId() == null) {
+            throw new RuntimeException("Resume not found");
+        }
+
+        return adminAssetRepository
+                .findByIdAndAdmin_Id(admin.getResumeAssetId(), admin.getId())
                 .orElseThrow(() ->
                         new RuntimeException("Resume not found"));
+    }
+
+    public AdminAsset getPublicAsset(String userName, Long assetId) {
+        Admin admin = adminRepository.findByAdminAuth_AdminUser(userName)
+                .orElseThrow(() -> new RuntimeException("User Not Found"));
+
+        return adminAssetRepository
+                .findByIdAndAdmin_Id(assetId, admin.getId())
+                .orElseThrow(() -> new RuntimeException("Asset not found"));
     }
 }

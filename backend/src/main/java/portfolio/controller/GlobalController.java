@@ -7,7 +7,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import portfolio.dto.GlobalResponseDTO;
-import portfolio.model.AdminResume;
+import portfolio.model.AdminAsset;
 import portfolio.service.GlobalService;
 
 @RestController
@@ -34,24 +34,41 @@ public class GlobalController {
     public ResponseEntity<ByteArrayResource> getResume(
             @PathVariable String userName) {
 
-        AdminResume adminResume =
+        AdminAsset asset =
                 globalService.getResumeFile(userName);
 
         ByteArrayResource resource =
-                new ByteArrayResource(adminResume.getFileData());
+                new ByteArrayResource(asset.getFileData());
 
         return ResponseEntity.ok()
                 .contentType(
                         MediaType.parseMediaType(
-                                adminResume.getContentType()
+                                asset.getContentType()
                         )
                 )
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
                         "inline; filename=\"" +
-                                adminResume.getFileName() + "\""
+                                asset.getFileName() + "\""
                 )
-                .contentLength(adminResume.getFileSize())
+                .contentLength(asset.getFileSize())
+                .body(resource);
+    }
+
+    @GetMapping("/{userName}/assets/{assetId}")
+    public ResponseEntity<ByteArrayResource> getAsset(
+            @PathVariable String userName,
+            @PathVariable Long assetId) {
+
+        AdminAsset asset = globalService.getPublicAsset(userName, assetId);
+        ByteArrayResource resource = new ByteArrayResource(asset.getFileData());
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(asset.getContentType()))
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"" + asset.getFileName() + "\"")
+                .contentLength(asset.getFileSize())
                 .body(resource);
     }
 }

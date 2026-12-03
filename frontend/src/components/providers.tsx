@@ -6,7 +6,8 @@ import { useAdminAppearance, useVisitorTheme, readVisitorTheme } from "@/hooks/u
 import { useSession } from "@/hooks/use-session";
 import { setUnauthorizedHandler } from "@/services/api-client";
 import { clearSession } from "@/lib/session";
-import { ToastProvider } from "@/hooks/use-toast";
+import { markSessionExpired } from "@/lib/auth-flash";
+import { pushToast, ToastProvider } from "@/hooks/use-toast";
 import {
   loadPortfolioSettings,
   resetPortfolioSettings,
@@ -44,8 +45,17 @@ function AppearanceSync() {
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      markSessionExpired();
       clearSession();
       resetPortfolioSettings();
+      // Persist toast across navigation; hard redirect leaves any stuck admin skeleton.
+      pushToast("error", "Session expired. Please sign in again.");
+      if (typeof window !== "undefined") {
+        const path = window.location.pathname || "";
+        if (!path.startsWith("/login")) {
+          window.location.assign("/login");
+        }
+      }
     });
   }, []);
 

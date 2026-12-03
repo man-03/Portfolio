@@ -46,14 +46,11 @@ public class AdminExperience {
 	@Column(name="location")
 	private String location;
 	
-	@Column(name="location_type")
-	private String locationType;
-	
 	@Column(name="description")
 	private String description;
 	
-	@Column(name="company_logo_url")
-	private String companyLogoUrl;
+	@Column(name="company_logo_asset_id")
+	private Long companyLogoAssetId;
 
 	@ManyToOne(optional = false)
 	@JoinColumn(name = "admin_profile_id", nullable = false)
@@ -63,7 +60,7 @@ public class AdminExperience {
 		
 	}
 	
-	public AdminExperience(Long id, String title, String employmentType, String company, Short startMonth, Short startYear, Short endMonth, Short endYear, Boolean currentlyWorking, String location, String locationType, String description, String companyLogoUrl, Admin admin) {
+	public AdminExperience(Long id, String title, String employmentType, String company, Short startMonth, Short startYear, Short endMonth, Short endYear, Boolean currentlyWorking, String location, String description, Long companyLogoAssetId, Admin admin) {
 		this.id = id;
 		this.title = title;
 		this.employmentType = employmentType;
@@ -74,9 +71,8 @@ public class AdminExperience {
 		this.endYear = endYear;
 		this.currentlyWorking = currentlyWorking;
 		this.location = location;
-		this.locationType = locationType;
 		this.description = description;
-		this.companyLogoUrl = companyLogoUrl;
+		this.companyLogoAssetId = companyLogoAssetId;
 		this.admin = admin;
 	}
 	
@@ -150,13 +146,6 @@ public class AdminExperience {
 		this.location = location;
 	}
 	
-	public String getLocationType() {
-		return locationType;
-	}
-	public void setLocationType(String locationType) {
-		this.locationType = locationType;
-	}
-	
 	public String getDescription() {
 		return description;
 	}
@@ -164,11 +153,11 @@ public class AdminExperience {
 		this.description = description;
 	}
 	
-	public String getCompanyLogoUrl() {
-		return companyLogoUrl;
+	public Long getCompanyLogoAssetId() {
+		return companyLogoAssetId;
 	}
-	public void setCompanyLogoUrl(String companyLogoUrl) {
-		this.companyLogoUrl = companyLogoUrl;
+	public void setCompanyLogoAssetId(Long companyLogoAssetId) {
+		this.companyLogoAssetId = companyLogoAssetId;
 	}
 	
 	public Admin getAdmin() {
@@ -196,7 +185,7 @@ public class AdminExperience {
 		return "AdminExperience [id=" + id + ", title=" + title + ", employmentType=" + employmentType +
 				            ", company=" + company + ", startMonth=" + startMonth  + ", startYear=" + startYear + 
 				            ", endMonth=" + endMonth + ", endYear=" + endYear + ", currentlyWorking=" + currentlyWorking +
-				            ", location=" + location + ", locationType=" + locationType + ", description=" + description +
-				            ", companyLogoUrl=" + companyLogoUrl + ", admin=" + admin + "]";
+				            ", location=" + location + ", description=" + description +
+				            ", companyLogoAssetId=" + companyLogoAssetId + ", admin=" + admin + "]";
 	}
 }

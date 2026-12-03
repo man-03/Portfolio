@@ -3,16 +3,16 @@ package portfolio.dto;
 public class AdminLinkResponseDTO {
 
     private Long id;
-    private String platform;
+    private Long platformLogoAssetId;
     private String url;
 
     public AdminLinkResponseDTO() {
 
     }
 
-    public AdminLinkResponseDTO(Long id, String platform, String url) {
+    public AdminLinkResponseDTO(Long id, Long platformLogoAssetId, String url) {
         this.id = id;
-        this.platform = platform;
+        this.platformLogoAssetId = platformLogoAssetId;
         this.url = url;
     }
 
@@ -24,12 +24,12 @@ public class AdminLinkResponseDTO {
         this.id = id;
     }
 
-    public String getPlatform() {
-        return platform;
+    public Long getPlatformLogoAssetId() {
+        return platformLogoAssetId;
     }
 
-    public void setPlatform(String platform) {
-        this.platform = platform;
+    public void setPlatformLogoAssetId(Long platformLogoAssetId) {
+        this.platformLogoAssetId = platformLogoAssetId;
     }
 
     public String getUrl() {
@@ -43,7 +43,7 @@ public class AdminLinkResponseDTO {
     @Override
     public String toString() {
         return "AdminLinksResponseDTO [id=" + id +
-                ", platform=" + platform +
+                ", platformLogoAssetId=" + platformLogoAssetId +
                 ", url=" + url + "]";
     }
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import type { ButtonHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
-import { MONTH_OPTIONS } from "@/lib/forms";
+import { SoftPicker } from "@/components/ui/soft-picker";
+import { MONTH_OPTIONS, YEAR_OPTIONS } from "@/lib/forms";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";
@@ -188,7 +189,43 @@ export function MonthField({
   value: string;
   onChange: (value: string) => void;
 }) {
-  return <SelectField id={id} label={label} value={value} onChange={onChange} options={MONTH_OPTIONS} />;
+  return (
+    <SoftPicker
+      id={id}
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={MONTH_OPTIONS}
+      placeholder="Month"
+    />
+  );
+}
+
+export function YearField({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const options =
+    value && !YEAR_OPTIONS.some((option) => option.value === value)
+      ? [{ value, label: value }, ...YEAR_OPTIONS]
+      : YEAR_OPTIONS;
+  return (
+    <SoftPicker
+      id={id}
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={options}
+      placeholder="Year"
+    />
+  );
 }
 
 export type NativeSelectProps = SelectHTMLAttributes<HTMLSelectElement>;

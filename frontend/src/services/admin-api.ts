@@ -1,3 +1,4 @@
+import { ApiError } from "@/lib/errors";
 import { apiRequest, apiRequestBlob } from "@/services/api-client";
 import type {
   Activity,
@@ -5,6 +6,7 @@ import type {
   AdminProfile,
   AdminProfileRequest,
   ApiResponse,
+  AssetMeta,
   Contact,
   ContactRequest,
   Credential,
@@ -17,7 +19,6 @@ import type {
   LinkRequest,
   Project,
   ProjectRequest,
-  ResumeMeta,
   SkillsAggregate,
   SkillsRequest,
 } from "@/types/portfolio";
@@ -29,6 +30,36 @@ function profilePath(userName: string) {
 function collectionPath(userName: string, resource: string, id?: number) {
   const base = `/api/admin/${encodeURIComponent(userName)}/${resource}`;
   return id === undefined ? base : `${base}/${id}`;
+}
+
+/** Profile PUT body that preserves existing fields while updating asset refs. */
+function profileRequestFrom(
+  profile: AdminProfile,
+  patch: Partial<Pick<AdminProfileRequest, "profileImageAssetId" | "resumeAssetId">> = {},
+): AdminProfileRequest {
+  const address = profile.adminAddressResponseDTO;
+  return {
+    firstName: profile.firstName,
+    lastName: profile.lastName,
+    dateOfBirth: profile.dateOfBirth,
+    pronoun: profile.pronoun,
+    currentPosition: profile.currentPosition,
+    myQuote: profile.myQuote,
+    headLine: profile.headLine,
+    about: profile.about,
+    profileImageAssetId:
+      patch.profileImageAssetId !== undefined ? patch.profileImageAssetId : profile.profileImageAssetId,
+    resumeAssetId: patch.resumeAssetId !== undefined ? patch.resumeAssetId : profile.resumeAssetId,
+    adminAddressRequestDTO: address
+      ? {
+          address: address.address,
+          country: address.country,
+          state: address.state,
+          city: address.city,
+          zip: address.zip,
+        }
+      : null,
+  };
 }
 
 export const adminApi = {
@@ -149,31 +180,57 @@ export const adminApi = {
   deleteContact(userName: string, id: number) {
     return apiRequest<ApiResponse>(collectionPath(userName, "contact", id), { method: "DELETE", auth: true });
   },
-  getResume(userName: string) {
-    return apiRequest<ResumeMeta>(collectionPath(userName, "resume"), { auth: true });
+  /** Resume meta via profile.resumeAssetId + shared asset API (no dedicated resume endpoints). */
+  async getResume(userName: string) {
+    const profile = await adminApi.getProfile(userName);
+    if (profile.resumeAssetId == null) {
+      throw new ApiError("Resume not found", 400);
+    }
+    return adminApi.getAssetMeta(userName, profile.resumeAssetId);
   },
-  uploadResume(userName: string, file: File) {
+  async uploadResume(userName: string, file: File) {
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      throw new ApiError("Only PDF files are allowed", 400);
+    }
+    const profile = await adminApi.getProfile(userName);
+    const uploaded = await adminApi.uploadAsset(userName, file);
+    await adminApi.updateProfile(userName, profileRequestFrom(profile, { resumeAssetId: uploaded.id }));
+    return uploaded;
+  },
+  async replaceResume(userName: string, _id: number, file: File) {
+    return adminApi.uploadResume(userName, file);
+  },
+  deleteResume(userName: string, id: number) {
+    return adminApi.deleteAsset(userName, id);
+  },
+  viewResume(userName: string, id: number) {
+    return adminApi.viewAsset(userName, id);
+  },
+  uploadAsset(userName: string, file: File) {
     const formData = new FormData();
     formData.set("file", file);
-    return apiRequest<ResumeMeta>(collectionPath(userName, "resume"), {
+    return apiRequest<AssetMeta>(collectionPath(userName, "assets"), {
       method: "POST",
       auth: true,
       formData,
     });
   },
-  replaceResume(userName: string, id: number, file: File) {
+  uploadAssets(userName: string, files: File[]) {
     const formData = new FormData();
-    formData.set("file", file);
-    return apiRequest<ResumeMeta>(collectionPath(userName, "resume", id), {
-      method: "PUT",
+    for (const file of files) formData.append("files", file);
+    return apiRequest<AssetMeta[]>(`${collectionPath(userName, "assets")}/batch`, {
+      method: "POST",
       auth: true,
       formData,
     });
   },
-  deleteResume(userName: string, id: number) {
-    return apiRequest<string>(collectionPath(userName, "resume", id), { method: "DELETE", auth: true });
+  getAssetMeta(userName: string, assetId: number) {
+    return apiRequest<AssetMeta>(collectionPath(userName, "assets", assetId), { auth: true });
   },
-  viewResume(userName: string, id: number) {
-    return apiRequestBlob(`${collectionPath(userName, "resume", id)}/file`, { auth: true });
+  viewAsset(userName: string, assetId: number) {
+    return apiRequestBlob(`${collectionPath(userName, "assets", assetId)}/file`, { auth: true });
+  },
+  deleteAsset(userName: string, assetId: number) {
+    return apiRequest<string>(collectionPath(userName, "assets", assetId), { method: "DELETE", auth: true });
   },
 };

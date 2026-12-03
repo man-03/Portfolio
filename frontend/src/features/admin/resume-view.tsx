@@ -132,7 +132,7 @@ export function ResumeView() {
         <article className="panel clay spread">
           <div>
             <h2>{resume.fileName || "Resume"}</h2>
-            <p className="muted">{[formatBytes(resume.fileSize), formatTimestamp(resume.uploadedAt)].filter(Boolean).join(" · ")}</p>
+            <p className="muted">{[formatBytes(resume.fileSize), formatTimestamp(resume.createdAt ?? resume.uploadedAt)].filter(Boolean).join(" · ")}</p>
           </div>
           <div className="row">
             <Button onClick={() => void view()} disabled={pending}>View</Button>

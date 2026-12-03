@@ -37,8 +37,11 @@ public class Admin {
 	@Column(name = "about")
 	private String about;
 	
-	@Column(name="profile_image_url")
-	private String profileImageUrl;
+	@Column(name = "profile_image_asset_id")
+	private Long profileImageAssetId;
+
+	@Column(name = "resume_asset_id")
+	private Long resumeAssetId;
 
     @OneToOne
     @JoinColumn(name = "admin_auth_id", nullable = false, unique = true)
@@ -49,7 +52,8 @@ public class Admin {
 	}
 
 	public Admin(Long id, String firstName, String lastName, LocalDate dateOfBirth, String pronoun,
-            String currentPosition, String myQuote, String headLine, String about, String profileImageUrl, AdminAuth adminAuth) {
+            String currentPosition, String myQuote, String headLine, String about,
+            Long profileImageAssetId, Long resumeAssetId, AdminAuth adminAuth) {
 
        this.id = id;
 	   this.firstName = firstName;
@@ -60,7 +64,8 @@ public class Admin {
 	   this.myQuote = myQuote;
 	   this.headLine = headLine;
 	   this.about = about;
-	   this.profileImageUrl = profileImageUrl;
+	   this.profileImageAssetId = profileImageAssetId;
+	   this.resumeAssetId = resumeAssetId;
        this.adminAuth = adminAuth;
 	}
 
@@ -132,12 +137,20 @@ public class Admin {
         this.about = about;
     }
     
-    public String getProfileImageUrl() {
-    	return profileImageUrl;
+    public Long getProfileImageAssetId() {
+    	return profileImageAssetId;
     }
     
-    public void setProfileImageUrl(String profileImageUrl) {
-    	this.profileImageUrl = profileImageUrl;
+    public void setProfileImageAssetId(Long profileImageAssetId) {
+    	this.profileImageAssetId = profileImageAssetId;
+    }
+
+    public Long getResumeAssetId() {
+        return resumeAssetId;
+    }
+
+    public void setResumeAssetId(Long resumeAssetId) {
+        this.resumeAssetId = resumeAssetId;
     }
 
     public AdminAuth getAdminAuth() {
@@ -147,8 +160,6 @@ public class Admin {
     public void setAdminAuth(AdminAuth adminAuth) {
         this.adminAuth = adminAuth;
     }
-
-    // equals()
 
     @Override
     public boolean equals(Object o) {
@@ -163,14 +174,10 @@ public class Admin {
         return Objects.equals(id, admin.id);
     }
 
-    // hashCode()
-
     @Override
     public int hashCode() {
         return Objects.hash(id);
     }
-
-    // toString()
 
     @Override
     public String toString() {
@@ -183,7 +190,8 @@ public class Admin {
                 ", myQuote=" + myQuote +
                 ", headLine=" + headLine +
                 ", about=" + about +
-                ", profileImageUrl=" + profileImageUrl +
+                ", profileImageAssetId=" + profileImageAssetId +
+                ", resumeAssetId=" + resumeAssetId +
                 "]";
     }
 }

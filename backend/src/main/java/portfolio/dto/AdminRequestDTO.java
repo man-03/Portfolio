@@ -12,7 +12,8 @@ public class AdminRequestDTO {
     private String myQuote;
     private String headLine;
     private String about;
-    private String profileImageUrl;
+    private Long profileImageAssetId;
+    private Long resumeAssetId;
     private AdminAddressRequestDTO adminAddressRequestDTO;
 
     public AdminRequestDTO() {
@@ -20,7 +21,9 @@ public class AdminRequestDTO {
     }
 
     public AdminRequestDTO(String firstName, String lastName, LocalDate dateOfBirth, String pronoun,
-                    String currentPosition, String myQuote, String headLine, String about, String profileImageUrl, AdminAddressRequestDTO adminAddressRequestDTO) {
+                    String currentPosition, String myQuote, String headLine, String about,
+                    Long profileImageAssetId, Long resumeAssetId,
+                    AdminAddressRequestDTO adminAddressRequestDTO) {
 
         this.firstName = firstName;
         this.lastName = lastName;
@@ -30,7 +33,8 @@ public class AdminRequestDTO {
         this.myQuote = myQuote;
         this.headLine = headLine;
         this.about = about;
-        this.profileImageUrl = profileImageUrl;
+        this.profileImageAssetId = profileImageAssetId;
+        this.resumeAssetId = resumeAssetId;
         this.adminAddressRequestDTO = adminAddressRequestDTO;
     }
 
@@ -98,12 +102,20 @@ public class AdminRequestDTO {
         this.about = about;
     }
     
-    public String getProfileImageUrl() {
-    	return profileImageUrl;
+    public Long getProfileImageAssetId() {
+    	return profileImageAssetId;
     }
     
-    public void setProfileImageUrl(String profileImageUrl) {
-    	this.profileImageUrl = profileImageUrl;
+    public void setProfileImageAssetId(Long profileImageAssetId) {
+    	this.profileImageAssetId = profileImageAssetId;
+    }
+
+    public Long getResumeAssetId() {
+        return resumeAssetId;
+    }
+
+    public void setResumeAssetId(Long resumeAssetId) {
+        this.resumeAssetId = resumeAssetId;
     }
     
     public AdminAddressRequestDTO getAdminAddressRequestDTO() {
@@ -124,7 +136,8 @@ public class AdminRequestDTO {
                 ", myQuote = " + myQuote +
                 ", headLine = " + headLine +
                 ", about = " + about +
-                ", profileImageUrl = " + profileImageUrl +
+                ", profileImageAssetId = " + profileImageAssetId +
+                ", resumeAssetId = " + resumeAssetId +
                 "]";
     }
 }

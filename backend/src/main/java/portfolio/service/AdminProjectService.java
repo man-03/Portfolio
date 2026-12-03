@@ -22,15 +22,22 @@ public class AdminProjectService {
 	private final AdminRepository adminRepository;
 	private final AdminMapper adminMapper;
 	private final ProjectUpdateMapper projectUpdateMapper;
+	private final AdminAssetService adminAssetService;
 
-	public AdminProjectService(AdminProjectRepository adminProjectRepository, AdminRepository adminRepository, AdminMapper adminMapper, ProjectUpdateMapper projectUpdateMapper) {
+	public AdminProjectService(AdminProjectRepository adminProjectRepository, AdminRepository adminRepository, AdminMapper adminMapper, ProjectUpdateMapper projectUpdateMapper, AdminAssetService adminAssetService) {
 		this.adminProjectRepository = adminProjectRepository;
 		this.adminRepository = adminRepository;
 		this.adminMapper = adminMapper;
 		this.projectUpdateMapper = projectUpdateMapper;
+		this.adminAssetService = adminAssetService;
 	}
 
+	@Transactional
 	public ApiResponse createProject(AdminProjectRequestDTO adminProjectRequestDTO, String userName) {
+		if (adminProjectRequestDTO.getMediaAssetIds() == null) {
+			adminProjectRequestDTO.setMediaAssetIds(List.of());
+		}
+		adminAssetService.assertOwnedAssetIds(userName, adminProjectRequestDTO.getMediaAssetIds());
 		AdminProject project = adminMapper.convertDTOToAdminProject(adminProjectRequestDTO);
 		Admin admin = adminRepository.findByAdminAuth_AdminUser(userName)
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
@@ -54,7 +61,12 @@ public class AdminProjectService {
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
 		AdminProject project = adminProjectRepository.findByIdAndAdmin_Id(projectId, admin.getId())
 				.orElseThrow(() -> new RuntimeException("Project Not Found"));
+		if (adminProjectRequestDTO.getMediaAssetIds() == null) {
+			adminProjectRequestDTO.setMediaAssetIds(List.of());
+		}
+		adminAssetService.assertOwnedAssetIds(userName, adminProjectRequestDTO.getMediaAssetIds());
 		projectUpdateMapper.updateProject(adminProjectRequestDTO, project);
+		adminProjectRepository.save(project);
 		return new ApiResponse("Success", "Project Updated Successfully");
 	}
 

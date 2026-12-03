@@ -22,15 +22,18 @@ public class AdminExperienceService {
 	private final AdminExperienceRepository adminExperienceRepository;
 	private final AdminRepository adminRepository;
 	private final ExperienceUpdateMapper experienceUpdateMapper;
+	private final AdminAssetService adminAssetService;
 
-	public AdminExperienceService(AdminExperienceRepository adminExperienceRepository, AdminMapper adminMapper, AdminRepository adminRepository, ExperienceUpdateMapper experienceUpdateMapper) {
+	public AdminExperienceService(AdminExperienceRepository adminExperienceRepository, AdminMapper adminMapper, AdminRepository adminRepository, ExperienceUpdateMapper experienceUpdateMapper, AdminAssetService adminAssetService) {
 		this.adminExperienceRepository = adminExperienceRepository;
 		this.adminMapper = adminMapper;
 		this.adminRepository = adminRepository;
 		this.experienceUpdateMapper = experienceUpdateMapper;
+		this.adminAssetService = adminAssetService;
 	}
 
 	public ApiResponse createExperience(AdminExperienceRequestDTO adminExperienceRequestDTO, String userName) {
+		adminAssetService.requireOwnedAsset(userName, adminExperienceRequestDTO.getCompanyLogoAssetId());
 		AdminExperience experience = adminMapper.convertDTOToAdminExperience(adminExperienceRequestDTO);
 		Admin admin = adminRepository.findByAdminAuth_AdminUser(userName)
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
@@ -54,6 +57,7 @@ public class AdminExperienceService {
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
 		AdminExperience experience = adminExperienceRepository.findByIdAndAdmin_Id(experienceId, admin.getId())
 				.orElseThrow(() -> new RuntimeException("Experience Not Found"));
+		adminAssetService.requireOwnedAsset(userName, adminExperienceRequestDTO.getCompanyLogoAssetId());
 		experienceUpdateMapper.updateExperience(adminExperienceRequestDTO, experience);
 		return new ApiResponse("Success", "Experience Updated Successfully");
 	}

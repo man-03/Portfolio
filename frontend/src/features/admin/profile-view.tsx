@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { AssetUploadField } from "@/components/admin/asset-upload-field";
 import { Button, TextArea, TextField } from "@/components/ui/controls";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { ErrorState, FormBanner, LoadingBlock } from "@/components/ui/feedback";
 import { useSession } from "@/hooks/use-session";
 import { useToast } from "@/hooks/use-toast";
 import { errorMessage, isNotFoundError, readMessage } from "@/lib/errors";
-import { textValue, validateUrl, type FormValues } from "@/lib/forms";
+import { numberValue, textValue, type FormValues } from "@/lib/forms";
 import { adminApi } from "@/services/admin-api";
 import type { AdminProfileRequest } from "@/types/portfolio";
 
@@ -20,7 +21,7 @@ const EMPTY: FormValues = {
   headLine: "",
   myQuote: "",
   about: "",
-  profileImageUrl: "",
+  profileImageAssetId: "",
   address: "",
   country: "",
   state: "",
@@ -37,7 +38,7 @@ function profileToForm(profile: {
   headLine: string | null;
   myQuote: string | null;
   about: string | null;
-  profileImageUrl: string | null;
+  profileImageAssetId: number | null;
   adminAddressResponseDTO: {
     address: string | null;
     country: string | null;
@@ -56,7 +57,7 @@ function profileToForm(profile: {
     headLine: profile.headLine ?? "",
     myQuote: profile.myQuote ?? "",
     about: profile.about ?? "",
-    profileImageUrl: profile.profileImageUrl ?? "",
+    profileImageAssetId: profile.profileImageAssetId != null ? String(profile.profileImageAssetId) : "",
     address: address?.address ?? "",
     country: address?.country ?? "",
     state: address?.state ?? "",
@@ -75,7 +76,7 @@ function toRequest(values: FormValues): AdminProfileRequest {
     headLine: textValue(values, "headLine"),
     myQuote: textValue(values, "myQuote"),
     about: textValue(values, "about"),
-    profileImageUrl: textValue(values, "profileImageUrl"),
+    profileImageAssetId: numberValue(values, "profileImageAssetId"),
     adminAddressRequestDTO: {
       address: textValue(values, "address"),
       country: textValue(values, "country"),
@@ -139,11 +140,6 @@ export function ProfileView() {
       setFormError("First name and last name are required.");
       return;
     }
-    const imageError = validateUrl(textValue(values, "profileImageUrl"), "Profile image URL");
-    if (imageError) {
-      setFormError(imageError);
-      return;
-    }
     setPending(true);
     setFormError(null);
     try {
@@ -197,7 +193,18 @@ export function ProfileView() {
             <TextField id="headLine" label="Headline" value={String(values.headLine)} onChange={(value) => setValues({ ...values, headLine: value })} span="full" />
             <TextArea id="myQuote" label="Quote" value={String(values.myQuote)} onChange={(value) => setValues({ ...values, myQuote: value })} rows={3} />
             <TextArea id="about" label="About" value={String(values.about)} onChange={(value) => setValues({ ...values, about: value })} />
-            <TextField id="profileImageUrl" label="Profile image URL" type="url" value={String(values.profileImageUrl)} onChange={(value) => setValues({ ...values, profileImageUrl: value })} span="full" />
+            <div style={{ gridColumn: "1 / -1" }}>
+              <AssetUploadField
+                userName={session.userName}
+                label="Profile image"
+                assetId={numberValue(values, "profileImageAssetId")}
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(assetId) =>
+                  setValues({ ...values, profileImageAssetId: assetId != null ? String(assetId) : "" })
+                }
+                disabled={pending}
+              />
+            </div>
             <TextField id="address" label="Street address" value={String(values.address)} onChange={(value) => setValues({ ...values, address: value })} span="full" />
             <TextField id="city" label="City" value={String(values.city)} onChange={(value) => setValues({ ...values, city: value })} />
             <TextField id="state" label="State" value={String(values.state)} onChange={(value) => setValues({ ...values, state: value })} />

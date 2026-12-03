@@ -1,5 +1,7 @@
 package portfolio.model;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.persistence.Column;
@@ -10,6 +12,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name="admin_project")
@@ -43,6 +47,10 @@ public class AdminProject {
 	@Column(name="tech_stack")
     private String techStack;
 
+	@JdbcTypeCode(SqlTypes.JSON)
+	@Column(name = "media_asset_ids", columnDefinition = "jsonb", nullable = false)
+	private List<Long> mediaAssetIds = new ArrayList<>();
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "admin_profile_id", nullable = false)
     private Admin admin;
@@ -55,7 +63,7 @@ public class AdminProject {
     public AdminProject(Long id, String title, Short startMonth,
     		String projectDescription, String rolesAndResponsibilities,
     	    Short startYear, Short endMonth,
-    	    Short endYear, String techStack, Admin admin) {
+    	    Short endYear, String techStack, List<Long> mediaAssetIds, Admin admin) {
     	this.id = id;
     	this.title = title;
     	this.projectDescription = projectDescription;
@@ -65,6 +73,7 @@ public class AdminProject {
 	    this.endMonth = endMonth;
 	    this.endYear = endYear;
 	    this.techStack = techStack;
+	    this.mediaAssetIds = mediaAssetIds != null ? mediaAssetIds : new ArrayList<>();
 	    this.admin = admin;
     }
     
@@ -135,6 +144,14 @@ public class AdminProject {
     public void setTechStack(String techStack) {
     	this.techStack = techStack;
     }
+
+    public List<Long> getMediaAssetIds() {
+        return mediaAssetIds;
+    }
+
+    public void setMediaAssetIds(List<Long> mediaAssetIds) {
+        this.mediaAssetIds = mediaAssetIds != null ? mediaAssetIds : new ArrayList<>();
+    }
     
     public Admin getAdmin() {
     	return admin;
@@ -163,6 +180,8 @@ public class AdminProject {
     			", rolesAndResponsibilities=" + rolesAndResponsibilities +
     			", startMonth=" + startMonth + ", startYear=" + startYear +
 				", endMonth=" + endMonth + ", endYear=" + endYear +
-				", techStack=" + techStack + ", Admin=" + admin + "]";
+				", techStack=" + techStack +
+				", mediaAssetIds=" + mediaAssetIds +
+				", Admin=" + admin + "]";
     }
 }

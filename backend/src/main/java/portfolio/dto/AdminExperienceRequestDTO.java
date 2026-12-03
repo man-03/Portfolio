@@ -11,9 +11,8 @@ public class AdminExperienceRequestDTO {
     private Short endYear;
     private Boolean currentlyWorking;
     private String location;
-    private String locationType;
     private String description;
-    private String companyLogoUrl;
+    private Long companyLogoAssetId;
 
     public AdminExperienceRequestDTO() {
 
@@ -23,8 +22,8 @@ public class AdminExperienceRequestDTO {
                                 Short startMonth, Short startYear,
                                 Short endMonth, Short endYear,
                                 Boolean currentlyWorking,
-                                String location, String locationType,
-                                String description, String companyLogoUrl) {
+                                String location,
+                                String description, Long companyLogoAssetId) {
 
         this.title = title;
         this.employmentType = employmentType;
@@ -35,9 +34,8 @@ public class AdminExperienceRequestDTO {
         this.endYear = endYear;
         this.currentlyWorking = currentlyWorking;
         this.location = location;
-        this.locationType = locationType;
         this.description = description;
-        this.companyLogoUrl = companyLogoUrl;
+        this.companyLogoAssetId = companyLogoAssetId;
     }
 
     public String getTitle() {
@@ -112,14 +110,6 @@ public class AdminExperienceRequestDTO {
         this.location = location;
     }
 
-    public String getLocationType() {
-        return locationType;
-    }
-
-    public void setLocationType(String locationType) {
-        this.locationType = locationType;
-    }
-
     public String getDescription() {
         return description;
     }
@@ -128,12 +118,12 @@ public class AdminExperienceRequestDTO {
         this.description = description;
     }
 
-    public String getCompanyLogoUrl() {
-        return companyLogoUrl;
+    public Long getCompanyLogoAssetId() {
+        return companyLogoAssetId;
     }
 
-    public void setCompanyLogoUrl(String companyLogoUrl) {
-        this.companyLogoUrl = companyLogoUrl;
+    public void setCompanyLogoAssetId(Long companyLogoAssetId) {
+        this.companyLogoAssetId = companyLogoAssetId;
     }
 
     @Override
@@ -147,9 +137,8 @@ public class AdminExperienceRequestDTO {
                 ", endYear=" + endYear +
                 ", currentlyWorking=" + currentlyWorking +
                 ", location=" + location +
-                ", locationType=" + locationType +
                 ", description=" + description +
-                ", companyLogoUrl=" + companyLogoUrl +
+                ", companyLogoAssetId=" + companyLogoAssetId +
                 "]";
     }
 }

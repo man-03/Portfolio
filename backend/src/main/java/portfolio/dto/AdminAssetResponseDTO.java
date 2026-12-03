@@ -2,29 +2,29 @@ package portfolio.dto;
 
 import java.time.LocalDateTime;
 
-public class AdminResumeResponseDTO {
+public class AdminAssetResponseDTO {
 
     private Long id;
     private String fileName;
     private String contentType;
     private Long fileSize;
-    private LocalDateTime uploadedAt;
+    private LocalDateTime createdAt;
 
-    public AdminResumeResponseDTO() {
+    public AdminAssetResponseDTO() {
     }
 
-    public AdminResumeResponseDTO(
+    public AdminAssetResponseDTO(
             Long id,
             String fileName,
             String contentType,
             Long fileSize,
-            LocalDateTime uploadedAt) {
+            LocalDateTime createdAt) {
 
         this.id = id;
         this.fileName = fileName;
         this.contentType = contentType;
         this.fileSize = fileSize;
-        this.uploadedAt = uploadedAt;
+        this.createdAt = createdAt;
     }
 
     public Long getId() {
@@ -59,11 +59,11 @@ public class AdminResumeResponseDTO {
         this.fileSize = fileSize;
     }
 
-    public LocalDateTime getUploadedAt() {
-        return uploadedAt;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setUploadedAt(LocalDateTime uploadedAt) {
-        this.uploadedAt = uploadedAt;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }

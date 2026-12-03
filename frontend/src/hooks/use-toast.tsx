@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 type ToastTone = "success" | "error";
 
@@ -16,6 +16,22 @@ type ToastContextValue = {
 };
 
 const ToastContext = createContext<ToastContextValue | null>(null);
+
+let bridge: ToastContextValue | null = null;
+
+/** Imperative toast for non-React call sites (e.g. API unauthorized handler). */
+export function pushToast(tone: ToastTone, message: string) {
+  if (bridge) {
+    if (tone === "error") bridge.error(message);
+    else bridge.success(message);
+    return;
+  }
+  try {
+    sessionStorage.setItem("dossier.pending-toast", JSON.stringify({ tone, message }));
+  } catch {
+    // ignore
+  }
+}
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -35,6 +51,25 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     }),
     [push],
   );
+
+  useEffect(() => {
+    bridge = value;
+    try {
+      const raw = sessionStorage.getItem("dossier.pending-toast");
+      if (raw) {
+        sessionStorage.removeItem("dossier.pending-toast");
+        const parsed = JSON.parse(raw) as { tone?: ToastTone; message?: string };
+        if (parsed?.message && (parsed.tone === "error" || parsed.tone === "success")) {
+          push(parsed.tone, parsed.message);
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return () => {
+      if (bridge === value) bridge = null;
+    };
+  }, [value, push]);
 
   return (
     <ToastContext.Provider value={value}>

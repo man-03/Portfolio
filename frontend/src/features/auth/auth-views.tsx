@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/controls";
 import { FormBanner, SuccessNote } from "@/components/ui/feedback";
 import { PasswordField } from "@/components/ui/password-field";
 import { useHasMounted, useSession } from "@/hooks/use-session";
+import { useToast } from "@/hooks/use-toast";
+import { consumeSessionExpiredFlash } from "@/lib/auth-flash";
 import { getSiteName } from "@/lib/config";
 import { errorMessage, readMessage } from "@/lib/errors";
 import { validateEmail } from "@/lib/forms";
@@ -62,11 +64,19 @@ export function LoginView() {
   const router = useRouter();
   const session = useSession();
   const mounted = useHasMounted();
+  const toast = useToast();
   const phase = useSyncExternalStore(subscribeIntro, readIntro, () => "intro" as const);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (!mounted || session) return;
+    if (consumeSessionExpiredFlash()) {
+      toast.error("Session expired. Please sign in again.");
+    }
+  }, [mounted, session, toast]);
 
   useEffect(() => {
     if (mounted && session) router.replace("/admin");

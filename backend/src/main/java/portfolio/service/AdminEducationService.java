@@ -22,15 +22,18 @@ public class AdminEducationService {
 	private final AdminRepository adminRepository;
 	private final AdminMapper adminMapper;
 	private final EducationUpdateMapper educationUpdateMapper;
+	private final AdminAssetService adminAssetService;
 
-	public AdminEducationService(AdminEducationRepository adminEducationRepository, AdminRepository adminRepository, AdminMapper adminMapper, EducationUpdateMapper educationUpdateMapper) {
+	public AdminEducationService(AdminEducationRepository adminEducationRepository, AdminRepository adminRepository, AdminMapper adminMapper, EducationUpdateMapper educationUpdateMapper, AdminAssetService adminAssetService) {
 		this.adminEducationRepository = adminEducationRepository;
 		this.adminRepository = adminRepository;
 		this.adminMapper = adminMapper;
 		this.educationUpdateMapper=  educationUpdateMapper;
+		this.adminAssetService = adminAssetService;
 	}
 
 	public ApiResponse createEducation(String userName, AdminEducationRequestDTO adminEducationRequestDTO) {
+		adminAssetService.requireOwnedAsset(userName, adminEducationRequestDTO.getSchoolLogoAssetId());
 		AdminEducation education = adminMapper.convertDTOToAdminEducation(adminEducationRequestDTO);
 		Admin admin = adminRepository.findByAdminAuth_AdminUser(userName)
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
@@ -57,6 +60,7 @@ public class AdminEducationService {
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
 		AdminEducation education = adminEducationRepository.findByIdAndAdmin_Id(educationId, admin.getId())
 				.orElseThrow(() -> new RuntimeException("Education Not Found"));
+		adminAssetService.requireOwnedAsset(userName, adminEducationRequestDTO.getSchoolLogoAssetId());
 		educationUpdateMapper.updateEducation(adminEducationRequestDTO, education);
 		return new ApiResponse("Success", "Education Updated Successfully");
 	}

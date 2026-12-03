@@ -23,15 +23,19 @@ public class LicenseAndCertificationService {
 	private final AdminRepository adminRepository;
 	private final LicenseAndCertificationUpdateMapper licenseAndCertificationUpdateMapper;
 	private final AdminMapper adminMapper;
+	private final AdminAssetService adminAssetService;
 
-	public LicenseAndCertificationService(LicenseAndCertificationRepository licenseAndCertificationRepository, AdminRepository adminRepository, LicenseAndCertificationUpdateMapper licenseAndCertificationUpdateMapper, AdminMapper adminMapper) {
+	public LicenseAndCertificationService(LicenseAndCertificationRepository licenseAndCertificationRepository, AdminRepository adminRepository, LicenseAndCertificationUpdateMapper licenseAndCertificationUpdateMapper, AdminMapper adminMapper, AdminAssetService adminAssetService) {
 		this.licenseAndCertificationRepository = licenseAndCertificationRepository;
 		this.adminMapper = adminMapper;
 		this.adminRepository = adminRepository;
 		this.licenseAndCertificationUpdateMapper = licenseAndCertificationUpdateMapper;
+		this.adminAssetService = adminAssetService;
 	}
 
 	public ApiResponse createCredential(String userName, LicenseAndCertificationRequestDTO licenseAndCertificationRequestDTO) {
+		adminAssetService.requireOwnedAsset(userName, licenseAndCertificationRequestDTO.getCertificateAssetId());
+		adminAssetService.requireOwnedAsset(userName, licenseAndCertificationRequestDTO.getOrgLogoAssetId());
 		LicenseAndCertification credential = adminMapper.convertDTOToLicenseAndCertification(licenseAndCertificationRequestDTO);
 		Admin admin = adminRepository.findByAdminAuth_AdminUser(userName)
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
@@ -55,6 +59,8 @@ public class LicenseAndCertificationService {
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
 		LicenseAndCertification credential = licenseAndCertificationRepository.findByIdAndAdmin_Id(credentialId, admin.getId())
 				.orElseThrow(() -> new RuntimeException("Credential Not Found"));
+		adminAssetService.requireOwnedAsset(userName, licenseAndCertificationRequestDTO.getCertificateAssetId());
+		adminAssetService.requireOwnedAsset(userName, licenseAndCertificationRequestDTO.getOrgLogoAssetId());
 		licenseAndCertificationUpdateMapper.updateLicenseAndCertification(licenseAndCertificationRequestDTO, credential);
 		return new ApiResponse("Success", "Credential Updated Successfully");
 	}

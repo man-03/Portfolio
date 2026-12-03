@@ -20,17 +20,20 @@ public class AdminService {
     private final AdminAuthRepository adminAuthRepository;
     private final AdminAddressService adminAddressService;
     private final AdminMapper adminMapper;
+    private final AdminAssetService adminAssetService;
 
     public AdminService(
             AdminRepository adminRepository,
             AdminAuthRepository adminAuthRepository,
             AdminAddressService adminAddressService,
-            AdminMapper adminMapper) {
+            AdminMapper adminMapper,
+            AdminAssetService adminAssetService) {
 
         this.adminRepository = adminRepository;
         this.adminAuthRepository = adminAuthRepository;
         this.adminAddressService = adminAddressService;
         this.adminMapper = adminMapper;
+        this.adminAssetService = adminAssetService;
     }
 
     public ApiResponse createAdmin(
@@ -41,6 +44,9 @@ public class AdminService {
                 .findByAdminUser(userName)
                 .orElseThrow(() ->
                         new RuntimeException("Admin Auth Not Found"));
+
+        adminAssetService.requireOwnedAsset(userName, adminDTO.getProfileImageAssetId());
+        adminAssetService.requireOwnedPdfAsset(userName, adminDTO.getResumeAssetId());
 
         Admin admin = adminMapper.convertDTOToAdmin(adminDTO);
         admin.setAdminAuth(adminAuth);
@@ -81,7 +87,17 @@ public class AdminService {
                 .orElseThrow(() ->
                         new RuntimeException("Admin Not Found"));
 
+        adminAssetService.requireOwnedAsset(userName, adminDTO.getProfileImageAssetId());
+        adminAssetService.requireOwnedPdfAsset(userName, adminDTO.getResumeAssetId());
+
+        Long previousResumeAssetId = admin.getResumeAssetId();
         adminMapper.updateAdmin(adminDTO, admin);
+
+        if (previousResumeAssetId != null
+                && adminDTO.getResumeAssetId() != null
+                && !previousResumeAssetId.equals(adminDTO.getResumeAssetId())) {
+            adminAssetService.delete(userName, previousResumeAssetId);
+        }
 
         if (adminDTO.getAdminAddressRequestDTO() != null) {
             adminAddressService.updateAddress(

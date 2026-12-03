@@ -1,9 +1,9 @@
 "use client";
 
-import { ResourceManager, type FieldConfig } from "@/components/admin/resource-manager";
+import { ResourceManager, encodeAssetIds, type FieldConfig } from "@/components/admin/resource-manager";
 import { useSession } from "@/hooks/use-session";
 import { displayValue, flagValue, numberValue, textValue, validatePeriod, validateUrl, type FormValues } from "@/lib/forms";
-import { formatPeriod } from "@/lib/format";
+import { formatPeriod, safeHttpUrl } from "@/lib/format";
 import { adminApi } from "@/services/admin-api";
 import type { Activity, Credential, Education, Experience, LinkItem, Project } from "@/types/portfolio";
 
@@ -32,6 +32,26 @@ function requireText(values: FormValues, name: string, label: string) {
   return textValue(values, name) ? null : `${label} is required.`;
 }
 
+function linkHost(url: string | null | undefined) {
+  const href = safeHttpUrl(url);
+  if (!href) return "Link";
+  try {
+    return new URL(href).host || "Link";
+  } catch {
+    return "Link";
+  }
+}
+
+function assetIdsValue(values: FormValues, name: string): number[] | null {
+  const raw = textValue(values, name);
+  if (!raw) return null;
+  const ids = raw
+    .split(",")
+    .map((part) => Number(part.trim()))
+    .filter((id) => Number.isInteger(id) && id > 0);
+  return ids.length ? ids : null;
+}
+
 export function ProjectsView() {
   const session = useSession();
   if (!session) return null;
@@ -51,6 +71,7 @@ export function ProjectsView() {
         { name: "techStack", label: "Tech stack", type: "text", span: "full", hint: "Separate tools with commas." },
         { name: "projectDescription", label: "Description", type: "textarea" },
         { name: "rolesAndResponsibilities", label: "Roles and responsibilities", type: "textarea" },
+        { name: "mediaAssetIds", label: "Project docs", type: "assets", span: "full" },
       ]}
       emptyValues={{
         title: "",
@@ -61,6 +82,7 @@ export function ProjectsView() {
         techStack: "",
         projectDescription: "",
         rolesAndResponsibilities: "",
+        mediaAssetIds: "",
       }}
       toForm={(item: Project) => ({
         title: displayValue(item.title),
@@ -68,6 +90,7 @@ export function ProjectsView() {
         techStack: displayValue(item.techStack),
         projectDescription: displayValue(item.projectDescription),
         rolesAndResponsibilities: displayValue(item.rolesAndResponsibilities),
+        mediaAssetIds: encodeAssetIds(item.mediaAssetIds),
       })}
       fromForm={(values) => ({
         title: textValue(values, "title"),
@@ -78,6 +101,7 @@ export function ProjectsView() {
         endMonth: numberValue(values, "endMonth"),
         endYear: numberValue(values, "endYear"),
         techStack: textValue(values, "techStack"),
+        mediaAssetIds: assetIdsValue(values, "mediaAssetIds"),
       })}
       validate={(values) => requireText(values, "title", "Title") ?? validatePeriod(values)}
       renderSummary={(item) => (
@@ -108,35 +132,32 @@ export function ExperienceView() {
         { name: "company", label: "Company", type: "text", required: true },
         { name: "employmentType", label: "Employment type", type: "text", list: "employment-types" },
         { name: "location", label: "Location", type: "text" },
-        { name: "locationType", label: "Location type", type: "text", list: "location-types" },
         ...periodFields,
         { name: "currentlyWorking", label: "I currently work here", type: "checkbox" },
-        { name: "companyLogoUrl", label: "Company logo URL", type: "url", span: "full" },
         { name: "description", label: "Description", type: "textarea" },
+        { name: "companyLogoAssetId", label: "Company logo", type: "asset", span: "full", accept: "image/jpeg,image/png,image/webp,image/gif" },
       ]}
       emptyValues={{
         title: "",
         company: "",
         employmentType: "",
         location: "",
-        locationType: "",
         startMonth: "",
         startYear: "",
         endMonth: "",
         endYear: "",
         currentlyWorking: false,
-        companyLogoUrl: "",
         description: "",
+        companyLogoAssetId: "",
       }}
       toForm={(item: Experience) => ({
         title: displayValue(item.title),
         company: displayValue(item.company),
         employmentType: displayValue(item.employmentType),
         location: displayValue(item.location),
-        locationType: displayValue(item.locationType),
         ...periodValues(item),
         currentlyWorking: Boolean(item.currentlyWorking),
-        companyLogoUrl: displayValue(item.companyLogoUrl),
+        companyLogoAssetId: displayValue(item.companyLogoAssetId),
         description: displayValue(item.description),
       })}
       fromForm={(values) => ({
@@ -149,14 +170,12 @@ export function ExperienceView() {
         endYear: numberValue(values, "endYear"),
         currentlyWorking: flagValue(values, "currentlyWorking"),
         location: textValue(values, "location"),
-        locationType: textValue(values, "locationType"),
         description: textValue(values, "description"),
-        companyLogoUrl: textValue(values, "companyLogoUrl"),
+        companyLogoAssetId: numberValue(values, "companyLogoAssetId"),
       })}
       validate={(values) =>
         requireText(values, "title", "Title") ??
         requireText(values, "company", "Company") ??
-        validateUrl(textValue(values, "companyLogoUrl"), "Company logo URL") ??
         validatePeriod(values)
       }
       renderSummary={(item) => (
@@ -170,20 +189,13 @@ export function ExperienceView() {
         </>
       )}
       extra={
-        <>
-          <datalist id="employment-types">
-            <option value="Full-time" />
-            <option value="Part-time" />
-            <option value="Contract" />
-            <option value="Internship" />
-            <option value="Freelance" />
-          </datalist>
-          <datalist id="location-types">
-            <option value="On-site" />
-            <option value="Hybrid" />
-            <option value="Remote" />
-          </datalist>
-        </>
+        <datalist id="employment-types">
+          <option value="Full-time" />
+          <option value="Part-time" />
+          <option value="Contract" />
+          <option value="Internship" />
+          <option value="Freelance" />
+        </datalist>
       }
     />
   );
@@ -209,10 +221,10 @@ export function EducationView() {
         { name: "university", label: "University", type: "text" },
         ...periodFields,
         { name: "grade", label: "Grade", type: "text" },
-        { name: "schoolLogoUrl", label: "School logo URL", type: "url" },
         { name: "skills", label: "Skills", type: "text", span: "full", hint: "Separate skills with commas." },
         { name: "description", label: "Description", type: "textarea" },
         { name: "activities", label: "Activities", type: "textarea" },
+        { name: "schoolLogoAssetId", label: "School logo", type: "asset", accept: "image/jpeg,image/png,image/webp,image/gif" },
       ]}
       emptyValues={{
         degree: "",
@@ -224,10 +236,10 @@ export function EducationView() {
         endMonth: "",
         endYear: "",
         grade: "",
-        schoolLogoUrl: "",
         skills: "",
         description: "",
         activities: "",
+        schoolLogoAssetId: "",
       }}
       toForm={(item: Education) => ({
         degree: displayValue(item.degree),
@@ -236,7 +248,7 @@ export function EducationView() {
         university: displayValue(item.university),
         ...periodValues(item),
         grade: displayValue(item.grade),
-        schoolLogoUrl: displayValue(item.schoolLogoUrl),
+        schoolLogoAssetId: displayValue(item.schoolLogoAssetId),
         skills: displayValue(item.skills),
         description: displayValue(item.description),
         activities: displayValue(item.activities),
@@ -254,13 +266,9 @@ export function EducationView() {
         description: textValue(values, "description"),
         skills: textValue(values, "skills"),
         activities: textValue(values, "activities"),
-        schoolLogoUrl: textValue(values, "schoolLogoUrl"),
+        schoolLogoAssetId: numberValue(values, "schoolLogoAssetId"),
       })}
-      validate={(values) =>
-        requireText(values, "degree", "Degree") ??
-        validateUrl(textValue(values, "schoolLogoUrl"), "School logo URL") ??
-        validatePeriod(values)
-      }
+      validate={(values) => requireText(values, "degree", "Degree") ?? validatePeriod(values)}
       renderSummary={(item) => (
         <>
           <h3>{item.degree || item.school}</h3>
@@ -278,7 +286,7 @@ export function CredentialsView() {
     <ResourceManager
       title="Licenses and certifications"
       singular="credential"
-      description="Certificates and licenses, including optional verification links."
+      description="Certificates and licenses with optional certificate file and organisation logo."
       userName={session.userName}
       load={adminApi.listCredentials}
       create={adminApi.createCredential}
@@ -289,9 +297,8 @@ export function CredentialsView() {
         { name: "issuingOrganisation", label: "Issuing organisation", type: "text", span: "full" },
         ...periodFields,
         { name: "credentialId", label: "Credential ID", type: "text" },
-        { name: "orgLogoUrl", label: "Organisation logo URL", type: "url" },
-        { name: "credentialUrl", label: "Verification URL", type: "url", span: "full" },
-        { name: "landcUrl", label: "Certificate page URL", type: "url", span: "full" },
+        { name: "certificateAssetId", label: "Certificate", type: "asset", span: "full" },
+        { name: "orgLogoAssetId", label: "Organisation logo", type: "asset", accept: "image/jpeg,image/png,image/webp,image/gif" },
       ]}
       emptyValues={{
         name: "",
@@ -301,18 +308,16 @@ export function CredentialsView() {
         endMonth: "",
         endYear: "",
         credentialId: "",
-        orgLogoUrl: "",
-        credentialUrl: "",
-        landcUrl: "",
+        certificateAssetId: "",
+        orgLogoAssetId: "",
       }}
       toForm={(item: Credential) => ({
         name: displayValue(item.name),
         issuingOrganisation: displayValue(item.issuingOrganisation),
         ...periodValues(item),
         credentialId: displayValue(item.credentialId),
-        orgLogoUrl: displayValue(item.orgLogoUrl),
-        credentialUrl: displayValue(item.credentialUrl),
-        landcUrl: displayValue(item.landcUrl),
+        orgLogoAssetId: displayValue(item.orgLogoAssetId),
+        certificateAssetId: displayValue(item.certificateAssetId),
       })}
       fromForm={(values) => ({
         name: textValue(values, "name"),
@@ -322,17 +327,10 @@ export function CredentialsView() {
         endMonth: numberValue(values, "endMonth"),
         endYear: numberValue(values, "endYear"),
         credentialId: textValue(values, "credentialId"),
-        credentialUrl: textValue(values, "credentialUrl"),
-        landcUrl: textValue(values, "landcUrl"),
-        orgLogoUrl: textValue(values, "orgLogoUrl"),
+        certificateAssetId: numberValue(values, "certificateAssetId"),
+        orgLogoAssetId: numberValue(values, "orgLogoAssetId"),
       })}
-      validate={(values) =>
-        requireText(values, "name", "Name") ??
-        validateUrl(textValue(values, "credentialUrl"), "Verification URL") ??
-        validateUrl(textValue(values, "landcUrl"), "Certificate page URL") ??
-        validateUrl(textValue(values, "orgLogoUrl"), "Organisation logo URL") ??
-        validatePeriod(values)
-      }
+      validate={(values) => requireText(values, "name", "Name") ?? validatePeriod(values)}
       renderSummary={(item) => (
         <>
           <h3>{item.name}</h3>
@@ -357,31 +355,28 @@ export function LinksView() {
       update={adminApi.updateLink}
       remove={adminApi.deleteLink}
       fields={[
-        { name: "platform", label: "Platform", type: "text", required: true, list: "platforms" },
-        { name: "url", label: "URL", type: "url", required: true },
+        { name: "url", label: "URL", type: "url", required: true, span: "full" },
+        { name: "platformLogoAssetId", label: "Platform logo", type: "asset", accept: "image/jpeg,image/png,image/webp,image/gif" },
       ]}
-      emptyValues={{ platform: "", url: "" }}
-      toForm={(item: LinkItem) => ({ platform: displayValue(item.platform), url: displayValue(item.url) })}
-      fromForm={(values) => ({ platform: textValue(values, "platform"), url: textValue(values, "url") })}
+      emptyValues={{ url: "", platformLogoAssetId: "" }}
+      toForm={(item: LinkItem) => ({
+        url: displayValue(item.url),
+        platformLogoAssetId: displayValue(item.platformLogoAssetId),
+      })}
+      fromForm={(values) => ({
+        platformLogoAssetId: numberValue(values, "platformLogoAssetId"),
+        url: textValue(values, "url"),
+      })}
       validate={(values) =>
-        requireText(values, "platform", "Platform") ??
         requireText(values, "url", "URL") ??
         validateUrl(textValue(values, "url"), "URL")
       }
       renderSummary={(item) => (
         <>
-          <h3>{item.platform}</h3>
+          <h3>{linkHost(item.url)}</h3>
           <p className="muted">{item.url}</p>
         </>
       )}
-      extra={
-        <datalist id="platforms">
-          <option value="GitHub" />
-          <option value="LinkedIn" />
-          <option value="Website" />
-          <option value="Behance" />
-        </datalist>
-      }
     />
   );
 }
@@ -401,21 +396,18 @@ export function ActivitiesView() {
       remove={adminApi.deleteActivity}
       fields={[
         { name: "activityDescription", label: "Description", type: "textarea", required: true },
-        { name: "activityMediaUrl", label: "Media URL", type: "url", span: "full" },
+        { name: "mediaAssetIds", label: "Media", type: "assets", span: "full" },
       ]}
-      emptyValues={{ activityDescription: "", activityMediaUrl: "" }}
+      emptyValues={{ activityDescription: "", mediaAssetIds: "" }}
       toForm={(item: Activity) => ({
         activityDescription: displayValue(item.activityDescription),
-        activityMediaUrl: displayValue(item.activityMediaUrl),
+        mediaAssetIds: encodeAssetIds(item.mediaAssetIds),
       })}
       fromForm={(values) => ({
         activityDescription: textValue(values, "activityDescription"),
-        activityMediaUrl: textValue(values, "activityMediaUrl"),
+        mediaAssetIds: assetIdsValue(values, "mediaAssetIds"),
       })}
-      validate={(values) =>
-        requireText(values, "activityDescription", "Description") ??
-        validateUrl(textValue(values, "activityMediaUrl"), "Media URL")
-      }
+      validate={(values) => requireText(values, "activityDescription", "Description")}
       renderSummary={(item) => <p>{item.activityDescription}</p>}
     />
   );

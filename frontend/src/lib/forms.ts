@@ -81,3 +81,14 @@ export const MONTH_OPTIONS = [
   { value: "11", label: "November" },
   { value: "12", label: "December" },
 ];
+
+const YEAR_MAX = new Date().getFullYear() + 5;
+const YEAR_MIN = 1950;
+
+export const YEAR_OPTIONS = [
+  { value: "", label: "Year" },
+  ...Array.from({ length: YEAR_MAX - YEAR_MIN + 1 }, (_, index) => {
+    const year = String(YEAR_MAX - index);
+    return { value: year, label: year };
+  }),
+];

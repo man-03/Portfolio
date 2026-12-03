@@ -1,5 +1,6 @@
 package portfolio.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -20,14 +21,17 @@ public class AdminActivityService {
 	private final AdminActivityRepository adminActivityRepository;
 	private final AdminRepository adminRepository;
 	private final AdminMapper adminMapper;
+	private final AdminAssetService adminAssetService;
 
-	public AdminActivityService(AdminActivityRepository adminActivityRepository, AdminRepository adminRepository, AdminMapper adminMapper) {
+	public AdminActivityService(AdminActivityRepository adminActivityRepository, AdminRepository adminRepository, AdminMapper adminMapper, AdminAssetService adminAssetService) {
 		this.adminActivityRepository = adminActivityRepository;
 		this.adminMapper = adminMapper;
 		this.adminRepository = adminRepository;
+		this.adminAssetService = adminAssetService;
 	}
 
 	public ApiResponse createActivity(String userName, AdminActivityRequestDTO adminActivityRequestDTO) {
+		adminAssetService.assertOwnedAssetIds(userName, adminActivityRequestDTO.getMediaAssetIds());
 		AdminActivity activity = adminMapper.convertDTOToAdminActivity(adminActivityRequestDTO);
 		Admin admin = adminRepository.findByAdminAuth_AdminUser(userName)
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
@@ -50,6 +54,18 @@ public class AdminActivityService {
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
 		AdminActivity activity = adminActivityRepository.findByIdAndAdmin_Id(activityId, admin.getId())
 				.orElseThrow(() -> new RuntimeException("Activity Not Found"));
+		if (requestBody.containsKey("mediaAssetIds")) {
+			Object value = requestBody.get("mediaAssetIds");
+			List<Long> ids = new ArrayList<>();
+			if (value instanceof List<?> list) {
+				for (Object item : list) {
+					if (item instanceof Number number) {
+						ids.add(number.longValue());
+					}
+				}
+			}
+			adminAssetService.assertOwnedAssetIds(userName, ids);
+		}
 		adminMapper.updateAdminActivity(requestBody, activity);
 		adminActivityRepository.save(activity);
 		return new ApiResponse("Success", "Activity Updated Successfully");

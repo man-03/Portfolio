@@ -1,6 +1,8 @@
 package portfolio.utls;
 
 import java.beans.PropertyDescriptor;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.BeanWrapper;
@@ -35,7 +37,8 @@ public class AdminMapper {
         admin.setMyQuote(dto.getMyQuote());
         admin.setHeadLine(dto.getHeadLine());
         admin.setAbout(dto.getAbout());
-        admin.setProfileImageUrl(dto.getProfileImageUrl());
+        admin.setProfileImageAssetId(dto.getProfileImageAssetId());
+        admin.setResumeAssetId(dto.getResumeAssetId());
 
         return admin;
     }
@@ -53,7 +56,8 @@ public class AdminMapper {
         dto.setMyQuote(admin.getMyQuote());
         dto.setHeadLine(admin.getHeadLine());
         dto.setAbout(admin.getAbout());
-        dto.setProfileImageUrl(admin.getProfileImageUrl());
+        dto.setProfileImageAssetId(admin.getProfileImageAssetId());
+        dto.setResumeAssetId(admin.getResumeAssetId());
         dto.setAdminAddressResponseDTO(adminAddressResponseDTO);
 
         return dto;
@@ -93,9 +97,9 @@ public class AdminMapper {
             admin.setAbout(dto.getAbout());
         }
         
-        if (dto.getProfileImageUrl() != null) {
-        	admin.setProfileImageUrl(dto.getProfileImageUrl());
-        }
+        // Always apply asset refs so the client can clear them with null.
+        admin.setProfileImageAssetId(dto.getProfileImageAssetId());
+        admin.setResumeAssetId(dto.getResumeAssetId());
     }
     
     public AdminAddress convertDTOToAddress(AdminAddressRequestDTO adminAddressRequestDTO) {
@@ -162,9 +166,8 @@ public class AdminMapper {
         experience.setEndYear(dto.getEndYear());
         experience.setCurrentlyWorking(dto.getCurrentlyWorking());
         experience.setLocation(dto.getLocation());
-        experience.setLocationType(dto.getLocationType());
         experience.setDescription(dto.getDescription());
-        experience.setCompanyLogoUrl(dto.getCompanyLogoUrl());
+        experience.setCompanyLogoAssetId(dto.getCompanyLogoAssetId());
 
         return experience;
     }
@@ -183,9 +186,8 @@ public class AdminMapper {
         dto.setEndYear(experience.getEndYear());
         dto.setCurrentlyWorking(experience.getCurrentlyWorking());
         dto.setLocation(experience.getLocation());
-        dto.setLocationType(experience.getLocationType());
         dto.setDescription(experience.getDescription());
-        dto.setCompanyLogoUrl(experience.getCompanyLogoUrl());
+        dto.setCompanyLogoAssetId(experience.getCompanyLogoAssetId());
 
         return dto;
     }
@@ -206,7 +208,7 @@ public class AdminMapper {
         education.setDescription(dto.getDescription());
         education.setSkills(dto.getSkills());
         education.setActivities(dto.getActivities());
-        education.setSchoolLogoUrl(dto.getSchoolLogoUrl());
+        education.setSchoolLogoAssetId(dto.getSchoolLogoAssetId());
 
         return education;
     }
@@ -228,7 +230,7 @@ public class AdminMapper {
         dto.setDescription(education.getDescription());
         dto.setSkills(education.getSkills());
         dto.setActivities(education.getActivities());
-        dto.setSchoolLogoUrl(education.getSchoolLogoUrl());
+        dto.setSchoolLogoAssetId(education.getSchoolLogoAssetId());
 
         return dto;
     }
@@ -245,6 +247,7 @@ public class AdminMapper {
         project.setEndMonth(dto.getEndMonth());
         project.setEndYear(dto.getEndYear());
         project.setTechStack(dto.getTechStack());
+        project.setMediaAssetIds(dto.getMediaAssetIds());
 
         return project;
     }
@@ -262,6 +265,7 @@ public class AdminMapper {
         dto.setEndMonth(project.getEndMonth());
         dto.setEndYear(project.getEndYear());
         dto.setTechStack(project.getTechStack());
+        dto.setMediaAssetIds(project.getMediaAssetIds());
 
         return dto;
     }
@@ -278,9 +282,8 @@ public class AdminMapper {
         landc.setEndMonth(dto.getEndMonth());
         landc.setEndYear(dto.getEndYear());
         landc.setCredentialId(dto.getCredentialId());
-        landc.setCredentialUrl(dto.getCredentialUrl());
-        landc.setLandcUrl(dto.getLandcUrl());
-        landc.setOrgLogoUrl(dto.getOrgLogoUrl());
+        landc.setCertificateAssetId(dto.getCertificateAssetId());
+        landc.setOrgLogoAssetId(dto.getOrgLogoAssetId());
 
         return landc;
     }
@@ -299,9 +302,8 @@ public class AdminMapper {
         dto.setEndMonth(landc.getEndMonth());
         dto.setEndYear(landc.getEndYear());
         dto.setCredentialId(landc.getCredentialId());
-        dto.setCredentialUrl(landc.getCredentialUrl());
-        dto.setLandcUrl(landc.getLandcUrl());
-        dto.setOrgLogoUrl(landc.getOrgLogoUrl());
+        dto.setCertificateAssetId(landc.getCertificateAssetId());
+        dto.setOrgLogoAssetId(landc.getOrgLogoAssetId());
 
         return dto;
     }
@@ -311,7 +313,7 @@ public class AdminMapper {
     	AdminActivity activity = new AdminActivity();
     	
     	activity.setActivityDescription(dto.getActivityDescription());
-    	activity.setActivityMediaUrl(dto.getActivityMediaUrl());
+    	activity.setMediaAssetIds(dto.getMediaAssetIds());
     	
     	return activity;
     }
@@ -322,7 +324,7 @@ public class AdminMapper {
     	
     	dto.setId(activity.getId());
     	dto.setActivityDescription(activity.getActivityDescription());
-    	dto.setActivityMediaUrl(activity.getActivityMediaUrl());
+    	dto.setMediaAssetIds(activity.getMediaAssetIds());
     	
     	return dto;
     }
@@ -334,8 +336,18 @@ public class AdminMapper {
     		case"activityDescription":
     			activity.setActivityDescription((String)value);
     			break;
-    		case"activityMediaUrl":
-				activity.setActivityMediaUrl((String)value);
+    		case"mediaAssetIds":
+                if (value == null) {
+                    activity.setMediaAssetIds(new ArrayList<>());
+                } else if (value instanceof List<?> list) {
+                    List<Long> ids = new ArrayList<>();
+                    for (Object item : list) {
+                        if (item instanceof Number number) {
+                            ids.add(number.longValue());
+                        }
+                    }
+                    activity.setMediaAssetIds(ids);
+                }
 				break;
 			default:
 				break;
@@ -389,7 +401,7 @@ public class AdminMapper {
     	
     	AdminLink link = new AdminLink();
     	
-    	link.setPlatform(dto.getPlatform());
+    	link.setPlatformLogoAssetId(dto.getPlatformLogoAssetId());
     	link.setUrl(dto.getUrl());
     	
     	return link;
@@ -400,7 +412,7 @@ public class AdminMapper {
     	AdminLinkResponseDTO dto = new AdminLinkResponseDTO();
     	
     	dto.setId(link.getId());
-    	dto.setPlatform(link.getPlatform());
+    	dto.setPlatformLogoAssetId(link.getPlatformLogoAssetId());
     	dto.setUrl(link.getUrl());
     	
     	return dto;

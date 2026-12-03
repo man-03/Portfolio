@@ -40,14 +40,11 @@ public class LicenseAndCertification {
 	@Column(name="credential_id")
 	private String credentialId;
 	
-	@Column(name="credential_url")
-	private String credentialUrl;
+	@Column(name="certificate_asset_id")
+	private Long certificateAssetId;
 	
-	@Column(name="landc_url")
-	private String landcUrl;
-	
-	@Column(name="org_logo_url")
-	private String orgLogoUrl;
+	@Column(name="org_logo_asset_id")
+	private Long orgLogoAssetId;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "admin_profile_id", nullable = false)
@@ -58,8 +55,8 @@ public class LicenseAndCertification {
 	}
 	
 	public LicenseAndCertification(Long id, String name, String issuingOrganisation, Short startMonth,
-			Short startYear, Short endMonth, Short endYear, String credentialId, String credentialUrl,
-			String landcUrl, String orgLogoUrl, Admin admin) {
+			Short startYear, Short endMonth, Short endYear, String credentialId, Long certificateAssetId,
+			Long orgLogoAssetId, Admin admin) {
 		this.id = id;
 		this.name = name;
 		this.issuingOrganisation = issuingOrganisation;
@@ -68,9 +65,8 @@ public class LicenseAndCertification {
 		this.endMonth = endMonth;
 		this.endYear = endYear;
 		this.credentialId = credentialId;
-		this.credentialUrl = credentialUrl;
-		this.landcUrl = landcUrl;
-		this.orgLogoUrl = orgLogoUrl;
+		this.certificateAssetId = certificateAssetId;
+		this.orgLogoAssetId = orgLogoAssetId;
 		this.admin = admin;
 	}
 	
@@ -130,25 +126,18 @@ public class LicenseAndCertification {
 		this.credentialId = credentialId;
 	}
 	
-	public String getCredentialUrl() {
-		return credentialUrl;
+	public Long getCertificateAssetId() {
+		return certificateAssetId;
 	}
-	public void setCredentialUrl(String credentialUrl) {
-		this.credentialUrl = credentialUrl;
-	}
-	
-	public String getLandcUrl() {
-		return landcUrl;
-	}
-	public void setLandcUrl(String landcUrl) {
-		this.landcUrl = landcUrl;
+	public void setCertificateAssetId(Long certificateAssetId) {
+		this.certificateAssetId = certificateAssetId;
 	}
 	
-	public String getOrgLogoUrl() {
-		return orgLogoUrl;
+	public Long getOrgLogoAssetId() {
+		return orgLogoAssetId;
 	}
-	public void setOrgLogoUrl(String orgLogoUrl) {
-		this.orgLogoUrl = orgLogoUrl;
+	public void setOrgLogoAssetId(Long orgLogoAssetId) {
+		this.orgLogoAssetId = orgLogoAssetId;
 	}
 	
 	public Admin getAdmin() {
@@ -175,12 +164,11 @@ public class LicenseAndCertification {
 	public String toString() {
 		return "LicenseAndCertification [id=" + id + ", name=" + name +
 				", issuingOrganisation=" + issuingOrganisation +
-				", startMonth=" + startMonth + ", startYear" + startYear +
-				", endMonth=" + endMonth + ",endYear" + endYear +
+				", startMonth=" + startMonth + ", startYear=" + startYear +
+				", endMonth=" + endMonth + ", endYear=" + endYear +
 				", credentialId=" + credentialId +
-				", credentialUrl=" + credentialUrl +
-				", landcUrl=" + landcUrl +
-				", orgLogoUrl" + orgLogoUrl +
+				", certificateAssetId=" + certificateAssetId +
+				", orgLogoAssetId=" + orgLogoAssetId +
 				", Admin=" + admin +"]";
 	}
 }

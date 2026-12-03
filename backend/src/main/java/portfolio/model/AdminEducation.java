@@ -55,8 +55,8 @@ public class AdminEducation {
 	@Column(name="activities")
 	private String activities;
 	
-	@Column(name="school_logo_url")
-	private String schoolLogoUrl;
+	@Column(name="school_logo_asset_id")
+	private Long schoolLogoAssetId;
 
 	@ManyToOne(optional = false)
 	@JoinColumn(name = "admin_profile_id", nullable = false)
@@ -66,7 +66,7 @@ public class AdminEducation {
 		
 	}
 	
-	public AdminEducation(Long id, String degree, String school, String university, String fieldOfStudy, Short startMonth, Short startYear, Short endMonth, Short endYear, String grade, String description, String skills, String activities, String schoolLogoUrl, Admin admin) {
+	public AdminEducation(Long id, String degree, String school, String university, String fieldOfStudy, Short startMonth, Short startYear, Short endMonth, Short endYear, String grade, String description, String skills, String activities, Long schoolLogoAssetId, Admin admin) {
 		this.id = id;
 		this.degree = degree;
 		this.school = school;
@@ -80,7 +80,7 @@ public class AdminEducation {
 		this.description = description;
 		this.skills = skills;
 		this.activities = activities;
-		this.schoolLogoUrl = schoolLogoUrl;
+		this.schoolLogoAssetId = schoolLogoAssetId;
 		this.admin = admin;
 	}
 	
@@ -175,11 +175,11 @@ public class AdminEducation {
 		this.activities = activities;
 	}
 	
-	public String getSchoolLogoUrl() {
-		return schoolLogoUrl;
+	public Long getSchoolLogoAssetId() {
+		return schoolLogoAssetId;
 	}
-	public void setSchoolLogoUrl(String schoolLogoUrl) {
-		this.schoolLogoUrl = schoolLogoUrl;
+	public void setSchoolLogoAssetId(Long schoolLogoAssetId) {
+		this.schoolLogoAssetId = schoolLogoAssetId;
 	}
 	
 	public Admin getAdmin() {
@@ -207,7 +207,7 @@ public class AdminEducation {
 		return "AdminEducation [id=" + id +
 				", degree=" + degree +
 				", school=" + school +
-				", university=" + school +
+				", university=" + university +
 				", fieldOfStudy=" + fieldOfStudy +
 				", startMonth=" + startMonth +
 				", startYear=" + startYear +
@@ -217,9 +217,7 @@ public class AdminEducation {
 				", description=" + description +
 				", skills=" + skills +
 				", activities=" + activities +
-				", schoolLogoUrl=" + schoolLogoUrl +
+				", schoolLogoAssetId=" + schoolLogoAssetId +
 				", admin=" + admin + "]";
 	}
-	
-	
 }

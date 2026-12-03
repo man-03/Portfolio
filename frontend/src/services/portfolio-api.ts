@@ -22,3 +22,8 @@ export function sendContactMessage(userName: string, body: ContactFormRequest) {
 export function publicResumeUrl(userName: string) {
   return `${getApiBaseUrl()}/api/public/${encodeURIComponent(userName)}/resume`;
 }
+
+export function publicAssetUrl(userName: string, assetId: number | null | undefined) {
+  if (assetId == null) return null;
+  return `${getApiBaseUrl()}/api/public/${encodeURIComponent(userName)}/assets/${assetId}`;
+}

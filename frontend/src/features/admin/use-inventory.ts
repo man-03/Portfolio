@@ -53,11 +53,10 @@ export function useAdminInventory(userName: string | undefined) {
       adminApi.listLinks(userName),
       adminApi.listActivities(userName),
       adminApi.getContact(userName),
-      adminApi.getResume(userName),
     ]).then((results) => {
       if (!active) return;
       const notes: string[] = [];
-      const [profile, skills, projects, experience, education, credentials, links, activities, contact, resume] = results;
+      const [profile, skills, projects, experience, education, credentials, links, activities, contact] = results;
       results.forEach((result) => {
         if (result.status === "rejected") {
           const message = errorMessage(result.reason, "");
@@ -79,7 +78,7 @@ export function useAdminInventory(userName: string | undefined) {
         credentials: credentials.status === "fulfilled" ? credentials.value.length : 0,
         links: links.status === "fulfilled" ? links.value.length : 0,
         activities: activities.status === "fulfilled" ? activities.value.length : 0,
-        resume: resume.status === "fulfilled",
+        resume: profile.status === "fulfilled" && profile.value.resumeAssetId != null,
         notes,
       });
       setLoading(false);

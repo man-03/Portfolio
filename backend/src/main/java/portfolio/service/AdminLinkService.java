@@ -21,15 +21,18 @@ public class AdminLinkService {
 	private final AdminLinkRepository adminLinkRepository;
 	private final AdminRepository adminRepository;
 	private final AdminMapper adminMapper;
+	private final AdminAssetService adminAssetService;
 
 
-	public AdminLinkService(AdminLinkRepository adminLinkRepository, AdminRepository adminRepository, AdminMapper adminMapper) {
+	public AdminLinkService(AdminLinkRepository adminLinkRepository, AdminRepository adminRepository, AdminMapper adminMapper, AdminAssetService adminAssetService) {
 		this.adminLinkRepository = adminLinkRepository;
 		this.adminRepository = adminRepository;
 		this.adminMapper = adminMapper;
+		this.adminAssetService = adminAssetService;
 	}
 
 	public ApiResponse createLink(String userName,  AdminLinkRequestDTO adminLinkRequestDTO) {
+		adminAssetService.requireOwnedAsset(userName, adminLinkRequestDTO.getPlatformLogoAssetId());
 		AdminLink link = adminMapper.convertDTOToAdminLink(adminLinkRequestDTO);
 		Admin admin = adminRepository.findByAdminAuth_AdminUser(userName)
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
@@ -53,6 +56,11 @@ public class AdminLinkService {
 				.orElseThrow(() -> new RuntimeException("Admin Not Found"));
 		AdminLink link = adminLinkRepository.findByIdAndAdmin_Id(linkId, admin.getId())
 				.orElseThrow(() -> new RuntimeException("Link Not Found"));
+		if (requestBody.containsKey("platformLogoAssetId")) {
+			Object value = requestBody.get("platformLogoAssetId");
+			Long assetId = value == null ? null : ((Number) value).longValue();
+			adminAssetService.requireOwnedAsset(userName, assetId);
+		}
 		adminMapper.updateAdminLink(requestBody, link);
 		return new ApiResponse("Success", "Link Updated Successfully");
 	}

@@ -13,7 +13,7 @@ public class GlobalResponseDTO {
     private List<LicenseAndCertificationResponseDTO> licenseAndCertification;
     private AdminSkillsAggregateResponseDTO skills;
     private List<AdminActivityResponseDTO> activity;
-    private AdminResumeResponseDTO resume;
+    private AdminAssetResponseDTO resume;
     private AdminPortfolioSettingsResponseDTO settings;
 
     public GlobalResponseDTO() {
@@ -30,7 +30,7 @@ public class GlobalResponseDTO {
             List<LicenseAndCertificationResponseDTO> licenseAndCertification,
             AdminSkillsAggregateResponseDTO skills,
             List<AdminActivityResponseDTO> activity,
-            AdminResumeResponseDTO resume,
+            AdminAssetResponseDTO resume,
         AdminPortfolioSettingsResponseDTO settings) {
 
         this.admin = admin;
@@ -119,11 +119,11 @@ public class GlobalResponseDTO {
         this.activity = activity;
     }
 
-    public AdminResumeResponseDTO getResume() {
+    public AdminAssetResponseDTO getResume() {
         return resume;
     }
 
-    public void setResume(AdminResumeResponseDTO resume) {
+    public void setResume(AdminAssetResponseDTO resume) {
         this.resume = resume;
     }
 

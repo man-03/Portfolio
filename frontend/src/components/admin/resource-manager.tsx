@@ -1,24 +1,38 @@
 "use client";
 
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
-import { Button, CheckboxField, MonthField, SelectField, TextArea, TextField } from "@/components/ui/controls";
+import { AssetUploadField, MediaAssetsField } from "@/components/admin/asset-upload-field";
+import { Button, CheckboxField, MonthField, SelectField, TextArea, TextField, YearField } from "@/components/ui/controls";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { EmptyState, ErrorState, FormBanner, LoadingBlock } from "@/components/ui/feedback";
 import { errorMessage, readMessage } from "@/lib/errors";
-import type { FormValues } from "@/lib/forms";
+import { numberValue, type FormValues } from "@/lib/forms";
 import { useToast } from "@/hooks/use-toast";
 
 export type FieldConfig = {
   name: string;
   label: string;
-  type: "text" | "email" | "url" | "textarea" | "number" | "month" | "year" | "date" | "checkbox" | "select";
+  type: "text" | "email" | "url" | "textarea" | "number" | "month" | "year" | "date" | "checkbox" | "select" | "asset" | "assets";
   required?: boolean;
   span?: "full";
   placeholder?: string;
   hint?: string;
   options?: { value: string; label: string }[];
   list?: string;
+  accept?: string;
 };
+
+function parseAssetIds(value: string | boolean | undefined): number[] {
+  if (typeof value !== "string" || !value.trim()) return [];
+  return value
+    .split(",")
+    .map((part) => Number(part.trim()))
+    .filter((id) => Number.isInteger(id) && id > 0);
+}
+
+export function encodeAssetIds(ids: number[] | null | undefined) {
+  return (ids ?? []).join(",");
+}
 
 type ResourceManagerProps<T extends { id: number }, B> = {
   title: string;
@@ -156,7 +170,13 @@ export function ResourceManager<T extends { id: number }, B>({
           <h2>{editingId === "new" ? `New ${singular}` : `Edit ${singular}`}</h2>
           <FormBanner message={formError} />
           <div className="form-grid">
-            {fields.map((field) => {
+            {[...fields]
+              .sort((a, b) => {
+                const aAsset = a.type === "asset" || a.type === "assets" ? 1 : 0;
+                const bAsset = b.type === "asset" || b.type === "assets" ? 1 : 0;
+                return aAsset - bAsset;
+              })
+              .map((field) => {
               const id = `${formId}-${field.name}`;
               if (field.type === "checkbox") {
                 return (
@@ -166,6 +186,33 @@ export function ResourceManager<T extends { id: number }, B>({
                     label={field.label}
                     checked={values[field.name] === true}
                     onChange={(checked) => updateValue(field.name, checked)}
+                  />
+                );
+              }
+              if (field.type === "asset") {
+                return (
+                  <div key={field.name} style={{ gridColumn: field.span === "full" ? "1 / -1" : undefined }}>
+                    <AssetUploadField
+                      userName={userName}
+                      label={field.label}
+                      assetId={numberValue(values, field.name)}
+                      accept={field.accept}
+                      onChange={(assetId) => updateValue(field.name, assetId != null ? String(assetId) : "")}
+                      disabled={pending}
+                    />
+                  </div>
+                );
+              }
+              if (field.type === "assets") {
+                return (
+                  <MediaAssetsField
+                    key={field.name}
+                    userName={userName}
+                    label={field.label}
+                    assetIds={parseAssetIds(values[field.name])}
+                    accept={field.accept}
+                    onChange={(assetIds) => updateValue(field.name, encodeAssetIds(assetIds))}
+                    disabled={pending}
                   />
                 );
               }
@@ -194,6 +241,17 @@ export function ResourceManager<T extends { id: number }, B>({
                   />
                 );
               }
+              if (field.type === "year") {
+                return (
+                  <YearField
+                    key={field.name}
+                    id={id}
+                    label={field.label}
+                    value={String(values[field.name] ?? "")}
+                    onChange={(value) => updateValue(field.name, value)}
+                  />
+                );
+              }
               if (field.type === "select") {
                 return (
                   <SelectField
@@ -208,13 +266,12 @@ export function ResourceManager<T extends { id: number }, B>({
                   />
                 );
               }
-              const inputType = field.type === "year" ? "number" : field.type;
               return (
                 <TextField
                   key={field.name}
                   id={id}
                   label={field.label}
-                  type={inputType}
+                  type={field.type === "number" ? "number" : field.type}
                   value={String(values[field.name] ?? "")}
                   onChange={(value) => updateValue(field.name, value)}
                   required={field.required}
@@ -222,8 +279,6 @@ export function ResourceManager<T extends { id: number }, B>({
                   hint={field.hint}
                   span={field.span}
                   list={field.list}
-                  min={field.type === "year" ? 1900 : undefined}
-                  max={field.type === "year" ? 2100 : undefined}
                 />
               );
             })}

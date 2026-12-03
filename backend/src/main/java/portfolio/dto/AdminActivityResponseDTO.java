@@ -1,20 +1,23 @@
 package portfolio.dto;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class AdminActivityResponseDTO {
 
     private Long id;
     private String activityDescription;
-    private String activityMediaUrl;
+    private List<Long> mediaAssetIds = new ArrayList<>();
 
     public AdminActivityResponseDTO() {
 
     }
 
     public AdminActivityResponseDTO(Long id, String activityDescription,
-                                    String activityMediaUrl) {
+                                    List<Long> mediaAssetIds) {
         this.id = id;
         this.activityDescription = activityDescription;
-        this.activityMediaUrl = activityMediaUrl;
+        this.mediaAssetIds = mediaAssetIds != null ? mediaAssetIds : new ArrayList<>();
     }
 
     public Long getId() {
@@ -33,18 +36,18 @@ public class AdminActivityResponseDTO {
         this.activityDescription = activityDescription;
     }
 
-    public String getActivityMediaUrl() {
-        return activityMediaUrl;
+    public List<Long> getMediaAssetIds() {
+        return mediaAssetIds;
     }
 
-    public void setActivityMediaUrl(String activityMediaUrl) {
-        this.activityMediaUrl = activityMediaUrl;
+    public void setMediaAssetIds(List<Long> mediaAssetIds) {
+        this.mediaAssetIds = mediaAssetIds != null ? mediaAssetIds : new ArrayList<>();
     }
 
     @Override
     public String toString() {
         return "AdminActivityResponseDTO [id=" + id +
                 ", activityDescription=" + activityDescription +
-                ", activityMediaUrl=" + activityMediaUrl + "]";
+                ", mediaAssetIds=" + mediaAssetIds + "]";
     }
 }

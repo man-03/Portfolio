@@ -27,6 +27,15 @@ export type AddressRequest = {
   zip: string | null;
 };
 
+export type AssetMeta = {
+  id: number;
+  fileName: string | null;
+  contentType: string | null;
+  fileSize: number | null;
+  createdAt?: string | number[] | null;
+  uploadedAt?: string | number[] | null;
+};
+
 export type AdminProfile = {
   id: number;
   firstName: string | null;
@@ -37,7 +46,8 @@ export type AdminProfile = {
   myQuote: string | null;
   headLine: string | null;
   about: string | null;
-  profileImageUrl: string | null;
+  profileImageAssetId: number | null;
+  resumeAssetId: number | null;
   adminAddressResponseDTO: Address | null;
 };
 
@@ -50,7 +60,8 @@ export type AdminProfileRequest = {
   myQuote: string | null;
   headLine: string | null;
   about: string | null;
-  profileImageUrl: string | null;
+  profileImageAssetId: number | null;
+  resumeAssetId?: number | null;
   adminAddressRequestDTO: AddressRequest | null;
 };
 
@@ -73,12 +84,12 @@ export type ContactFormRequest = {
 
 export type LinkItem = {
   id: number;
-  platform: string | null;
+  platformLogoAssetId: number | null;
   url: string | null;
 };
 
 export type LinkRequest = {
-  platform: string | null;
+  platformLogoAssetId: number | null;
   url: string | null;
 };
 
@@ -93,9 +104,8 @@ export type Experience = {
   endYear: number | null;
   currentlyWorking: boolean | null;
   location: string | null;
-  locationType: string | null;
   description: string | null;
-  companyLogoUrl: string | null;
+  companyLogoAssetId: number | null;
 };
 
 export type ExperienceRequest = Omit<Experience, "id">;
@@ -110,9 +120,12 @@ export type Project = {
   endMonth: number | null;
   endYear: number | null;
   techStack: string | null;
+  mediaAssetIds: number[] | null;
 };
 
-export type ProjectRequest = Omit<Project, "id">;
+export type ProjectRequest = Omit<Project, "id"> & {
+  mediaAssetIds: number[] | null;
+};
 
 export type Education = {
   id: number;
@@ -128,7 +141,7 @@ export type Education = {
   description: string | null;
   skills: string | null;
   activities: string | null;
-  schoolLogoUrl: string | null;
+  schoolLogoAssetId: number | null;
 };
 
 export type EducationRequest = Omit<Education, "id">;
@@ -142,9 +155,8 @@ export type Credential = {
   endMonth: number | null;
   endYear: number | null;
   credentialId: string | null;
-  credentialUrl: string | null;
-  landcUrl: string | null;
-  orgLogoUrl: string | null;
+  certificateAssetId: number | null;
+  orgLogoAssetId: number | null;
 };
 
 export type CredentialRequest = Omit<Credential, "id">;
@@ -183,21 +195,16 @@ export type SkillsRequest = {
 export type Activity = {
   id: number;
   activityDescription: string | null;
-  activityMediaUrl: string | null;
+  mediaAssetIds: number[] | null;
 };
 
 export type ActivityRequest = {
   activityDescription: string | null;
-  activityMediaUrl: string | null;
+  mediaAssetIds: number[] | null;
 };
 
-export type ResumeMeta = {
-  id: number;
-  fileName: string | null;
-  contentType: string | null;
-  fileSize: number | null;
-  uploadedAt: string | number[] | null;
-};
+/** Resume meta — id is the underlying asset id after V5. */
+export type ResumeMeta = AssetMeta;
 
 export type Portfolio = {
   admin: AdminProfile;
